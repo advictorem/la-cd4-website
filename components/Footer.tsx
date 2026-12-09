@@ -46,7 +46,7 @@ export function Footer() {
               <li><SmartLink href="/city-service/emergency-services/">Emergency services</SmartLink></li>
               <li><SmartLink href="/sign-up/">Sign up for updates</SmartLink></li>
               <li><SmartLink href="/site-map/">Site map</SmartLink></li>
-              <li><SmartLink href="/photo-credits/">Photo credits</SmartLink></li>
+              {/* Photo credits link hidden from the footer at the owner's request; the page stays live at /photo-credits/. */}
             </ul>
           </div>
           <div>

@@ -292,6 +292,7 @@ test.describe("home page sections", () => {
     await page.goto("/neighborhood/reseda/");
     await expect(page.locator(".page-header--photo")).toHaveCSS("background-image", /reseda-v2\.webp/);
     await expect(page.getByText(/Header photo:/)).toHaveCount(0); // credits live on the Photo credits page
+    await expect(page.locator('footer a[href="/photo-credits/"]')).toHaveCount(0); // hidden from the footer, page kept
     await page.goto("/photo-credits/");
     await expect(page.locator("main")).toContainText("Supplied by the project owner");
     await expect(page.locator("main")).toContainText("CC0");
@@ -513,6 +514,7 @@ test.describe("sign-up prompt", () => {
     await expect(dialog).toBeVisible({ timeout: 20_000 });
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("cd4-signup-prompt"))).not.toBeNull(); // the close event has been handled
     await page.evaluate(() => localStorage.removeItem("cd4-signup-prompt"));
     await page.goto("/district-4/");
     await expect(page.locator("dialog iframe")).toHaveCount(0); // nothing loads from Indigov before the prompt opens
