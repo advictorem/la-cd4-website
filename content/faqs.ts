@@ -2,7 +2,7 @@ import type { ResourceLink } from "./types";
 
 /**
  * Frequently asked questions, in three categories. Answers restate something already
- * published on this site and link to that page (the caretaker answer cites its news source). `featured` questions appear on the home page;
+ * published on this site and link to that page (the caretaker answer has no links; its source is noted in the code). `featured` questions appear on the home page;
  * the full list is at /faq/.
  */
 export interface Faq { q: string; a: string; links?: ResourceLink[]; featured?: boolean }
@@ -48,7 +48,8 @@ export const faqCategories: FaqCategory[] = [
     items: [
       { q: "Who Oversees Council District 4?",
         a: "Council District 4’s seat became vacant when Councilmember Nithya Raman took office as Mayor of Los Angeles in December 2026. On December 12, 2026, City Council President Marqueece Harris-Dawson named Councilmember Traci Park, who represents District 11, as the temporary caretaker for District 4. As caretaker she oversees district matters until voters choose a new Councilmember in a special election, which the City Council plans to hold on June 8. She keeps her District 11 seat and her one vote on the Council. The district office remains open for requests at 213-473-7004 or contactCD4@lacity.org. The Office of the City Clerk publishes official election information.",
-        links: [{ label: "NBC Los Angeles report (December 12, 2026)", href: "https://www.nbclosangeles.com/news/local/traci-park-district-4-caretaker/3982313/" }, { label: "Office of the City Clerk", href: "https://clerk.lacity.gov/" }, { label: "Contact the district office", href: "/need-help/" }] },
+        // Source: NBC Los Angeles, Dec 12, 2026 (https://www.nbclosangeles.com/news/local/traci-park-district-4-caretaker/3982313/). Links removed at the owner's request.
+      },
       { featured: true, q: "How do I contact the district office or invite it to an event?",
         a: "Use the assistance form, phone, or email on the contact page. To request a meeting or invite the office to an event, use the scheduling request form; event invitations should be sent at least one month ahead.",
         links: [{ label: "Contact & get help", href: "/need-help/" }, { label: "Scheduling requests", href: "/scheduling-requests/" }] },

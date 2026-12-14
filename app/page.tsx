@@ -101,8 +101,7 @@ export default function HomePage() {
             <h2 id="updates-title" className="section-title">Community Updates</h2>
             {site.newsEventsEnabled && <SmartLink className="arrow-link" href="/news/">See all <Icon name="arrow" size={16} /></SmartLink>}
           </div>
-          {/* With the News & Events section hidden there is no "see all" page, so every update is listed here. */}
-          <LatestList items={site.newsEventsEnabled ? updates.slice(0, 4) : updates} />
+          <LatestList items={updates.slice(0, 4)} />
         </div>
       </section>
 

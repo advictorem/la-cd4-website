@@ -7,12 +7,11 @@ import { site } from "@/content/site";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
- * A form that sends by email from the visitor's own email app (see content/email-forms.ts).
- * - Nothing is posted to this website; the form has no action and makes no network request.
- * - On submit it checks the answers, then opens a mailto: link to the district inbox with the subject
- *   naming the form and page, and every answer in the body.
- * - It never says the message was sent: only the visitor's email app can send it. A fallback link and the
- *   inbox address are shown in case no email app opens.
+ * Website form that emails the district inbox (see content/email-forms.ts and app/api/forms/route.ts).
+ * - On submit it checks the answers, then posts them to /api/forms, which sends the email. Nothing is stored.
+ * - "Sent" is shown only when the email service accepted the message.
+ * - If sending is not set up, it opens the visitor's email app with the message already written instead,
+ *   and tells them to press Send there. If sending fails, it offers that same email-app option.
  * Errors are listed in a summary that takes focus, and each field is marked and described.
  */
 export function EmailForm({ form, compact, fromPopup }: { form: EmailFormConfig; compact?: boolean; fromPopup?: boolean }) {
@@ -22,6 +21,7 @@ export function EmailForm({ form, compact, fromPopup }: { form: EmailFormConfig;
   const summaryRef = useRef<HTMLDivElement>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [mailto, setMailto] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "fallback" | "failed">("idle");
   const [count, setCount] = useState(0);
   const fid = (name: string) => `${uid}-${name}`;
   const page = fromPopup ? `sign-up pop-up on ${pathname}` : form.page;
@@ -48,7 +48,19 @@ export function EmailForm({ form, compact, fromPopup }: { form: EmailFormConfig;
     const body = [`Form: ${form.title}`, `Sent from: ${site.url}${fromPopup ? pathname : form.page}${fromPopup ? " (sign-up pop-up)" : ""}`, "", ...lines].join("\n");
     const url = `mailto:${formInbox}?subject=${encodeURIComponent(emailSubject(form, page))}&body=${encodeURIComponent(body)}`;
     setMailto(url);
-    window.location.href = url;
+    const values = Object.fromEntries(form.fields.map((f) => [f.name, String(data.get(f.name) ?? "").trim()]));
+    setState("sending");
+    fetch("/api/forms", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ form: form.id, page, values, website: String(data.get("website") ?? "") }),
+    })
+      .then(async (r) => {
+        if (r.ok) { setState("sent"); ref.current?.reset(); setCount(0); return; }
+        if (r.status === 503) { setState("fallback"); window.location.href = url; return; } // sending not set up
+        setState("failed");
+      })
+      .catch(() => setState("failed"));
   }
 
   const errorList = form.fields.filter((f) => errors[f.name]);
@@ -101,13 +113,21 @@ export function EmailForm({ form, compact, fromPopup }: { form: EmailFormConfig;
           );
         })}
       </div>
+      {/* Hidden from people (and from assistive tech); bots tend to fill it in. */}
+      <div className="mailform__trap" aria-hidden="true">
+        <label>Website <input type="text" name="website" tabIndex={-1} autoComplete="off" /></label>
+      </div>
       <div className="mailform__actions">
-        <button type="submit" className="btn mailform__submit">{form.submitLabel}</button>
-        <p className="mailform__note">This opens your email app with your message to {formInbox} ready to send. Nothing is sent until you press Send there.</p>
+        <button type="submit" className="btn mailform__submit" disabled={state === "sending"}>{state === "sending" ? "Sending…" : form.submitLabel}</button>
+        <p className="mailform__note">Your message goes to the district office at {formInbox}.</p>
       </div>
       <div className="mailform__status" role="status" aria-live="polite">
-        {mailto && (
+        {state === "sent" && <p className="mailform__ok"><strong>Thank you. Your message was sent to the district office.</strong>{form.id === "signup" ? " You’ll be added to the email list." : " Staff will reply to the contact details you gave."}</p>}
+        {state === "fallback" && mailto && (
           <p>Your email app should now be open with your message ready. <strong>Press Send in your email app to send it.</strong> If nothing opened, <a href={mailto}>open the email again</a> or write to <a href={`mailto:${formInbox}`}>{formInbox}</a>.</p>
+        )}
+        {state === "failed" && mailto && (
+          <p><strong>Your message could not be sent just now.</strong> Please try again in a few minutes, or <a href={mailto}>send it from your email app</a> to {formInbox}.</p>
         )}
       </div>
     </form>

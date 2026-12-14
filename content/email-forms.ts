@@ -1,10 +1,10 @@
 /**
  * Website forms that send by email (owner decision, Dec 2026).
  *
- * How they work: the visitor fills in the form on this site; pressing the button opens the visitor's own
- * email app with a message to the district inbox already written (recipient, subject naming the form and
- * page, and every answer in the body). Nothing is sent to or stored by this website, and nothing is sent
- * at all until the visitor presses Send in their email app.
+ * How they work: the form posts to /api/forms, which emails the answers to the district inbox through
+ * Resend (subject names the form and page). Nothing is stored. If sending is not set up (no
+ * RESEND_API_KEY) or fails, the form instead opens the visitor's own email app with the same message
+ * already written, and says so; it only reports "sent" when the email service accepted the message.
  *
  * Fields mirror the Indigov forms they replace (checked Dec 14, 2026, without submitting anything).
  */
@@ -40,7 +40,7 @@ export const emailForms: Record<"assistance" | "signup", EmailFormConfig> = {
     id: "assistance",
     title: "Request assistance",
     page: "/need-help/",
-    submitLabel: "Write email to the district office",
+    submitLabel: "Send to the district office",
     fields: [
       { name: "topic", label: "How can we assist you?", type: "select", required: true, error: "Choose what you need help with.",
         options: ["Help with a City Agency Service Request", "Request a Certificate", "Leave a General Comment"] },
@@ -60,12 +60,13 @@ export const emailForms: Record<"assistance" | "signup", EmailFormConfig> = {
     id: "signup",
     title: "Sign up for updates",
     page: "/sign-up/",
-    submitLabel: "Sign up by email",
+    submitLabel: "Sign up",
     fields: [
       { name: "firstName", label: "First name", type: "text", required: true, autoComplete: "given-name", half: true },
-      { name: "lastName", label: "Last name", type: "text", required: true, autoComplete: "family-name", half: true },
-      { name: "email", label: "Email", type: "email", required: true, autoComplete: "email", half: true },
-      { name: "phone", label: "Phone (optional)", type: "tel", autoComplete: "tel", half: true },
+      // Owner request (Dec 14, 2026): only first name is required on the sign-up form.
+      { name: "lastName", label: "Last name", type: "text", autoComplete: "family-name", half: true },
+      { name: "email", label: "Email", type: "email", autoComplete: "email", half: true },
+      { name: "phone", label: "Phone", type: "tel", autoComplete: "tel", half: true },
     ],
   },
 };

@@ -85,11 +85,17 @@ See `docs/launch-checklist.md` for what must happen before any production use.
 
 ## Forms that send by email (Dec 2026)
 
-Request assistance (`/need-help/`), Sign up for updates (`/sign-up/`) and the sign-up pop-up no longer frame Indigov. They are short forms on this site (fields in `content/email-forms.ts`, matching the Indigov forms they replace). Pressing the button opens the visitor's own email app with a message to **contactCD4@lacity.org** already written:
+Request assistance (`/need-help/`), Sign up for updates (`/sign-up/`) and the sign-up pop-up are short forms on this site (fields in `content/email-forms.ts`). They post to `/api/forms`, which emails the answers through [Resend](https://resend.com). Nothing is stored or logged.
 
-- Subject names the form and page, e.g. `CD4 website: Request assistance form (/need-help/)` or `CD4 website: Sign up for updates form (sign-up pop-up on /faq/)`.
-- The body lists every answer and the page it came from.
-- Nothing is posted to this website or Vercel, and nothing is sent until the visitor presses Send. Visitors without a desktop email app may need the inbox address, which is shown next to the button.
+- Subject names the form and page, e.g. `CD4 website: Request assistance form (/need-help/)` or `CD4 website: Sign up for updates form (sign-up pop-up on /faq/)`. The visitor's email, when given, is the Reply-To.
+- The form says "sent" only when Resend accepted the message. If sending fails it says so and offers the visitor's email app instead.
+- Until `RESEND_API_KEY` is set, the form falls back to opening the visitor's email app with the message written.
+- Spam protection: a hidden bot-trap field and a per-address limit (`FORMS_RATE_LIMIT`, default 5 per 10 minutes).
 
-Scheduling requests (Google Forms) and street and traffic requests (MyLA311) still hand off to those services.
+| Variable (Vercel → Settings → Environment Variables) | Purpose |
+|---|---|
+| `RESEND_API_KEY` | Secret key from Resend. Required to send. |
+| `FORMS_TO` | Recipient. Defaults to `contactCD4@lacity.org`. Set it to a test inbox for Preview (staging) so trial entries never reach the office. |
+| `FORMS_FROM` | Sender, e.g. `CD4 Website <forms@your-verified-domain>`. Defaults to Resend's `onboarding@resend.dev`, which only delivers to the Resend account owner's own email; sending to contactCD4@lacity.org needs a domain verified in Resend. |
 
+Tests use a local stand-in for Resend (`tests/mock-resend.mjs`), so they never send real email. Scheduling requests (Google Forms) and street and traffic requests (MyLA311) still hand off to those services.

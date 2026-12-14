@@ -189,53 +189,98 @@ test.describe("forms keep their existing platforms", () => {
     for (const route of ["/need-help/", "/sign-up/", "/grant-requests/", "/transit-traffic-safety-requests/", "/scheduling-requests/"]) {
       await page.goto(route);
       const actions = await page.locator("form").evaluateAll((fs) => fs.map((f) => f.getAttribute("action")));
-      expect(actions.every((a) => a === "/search/" || a === null), route).toBe(true); // email forms have no action at all
+      expect(actions.every((a) => a === "/search/" || a === null), route).toBe(true); // email forms post to /api/forms by script, never to another site
     }
     await expect(page.locator("main input:not([type=search]), main textarea, main select")).toHaveCount(0); // scheduling: hand-off only
   });
-  test("assistance form sends by email: validates, then opens a pre-filled email to the district inbox without posting anything", async ({ page }) => {
-    const posts: string[] = [];
-    page.on("request", (r) => { if (r.method() !== "GET") posts.push(r.url()); });
+  test("assistance form validates, then emails the district inbox through the email service", async ({ page, request }) => {
+    test.skip(!!process.env.BASE_URL, "uses the local stand-in for the email service");
+    const before = (await (await request.get("http://127.0.0.1:3199/sent")).json()).length;
     await page.goto("/need-help/");
     await expect(page.locator("main iframe")).toHaveCount(0);
     const form = page.getByRole("form", { name: "Request assistance form" });
-    await form.getByRole("button", { name: "Write email to the district office" }).click();
+    const send = form.getByRole("button", { name: "Send to the district office" });
+    await send.click();
     const summary = form.getByRole("alert");
     await expect(summary).toBeFocused();
     await expect(summary.locator("li")).toHaveCount(7);
-    await expect(form.getByLabel(/^First name/)).toHaveAttribute("aria-invalid", "true");
     await expect(summary).toContainText("Tell us how we can help.");
     await expect(summary).toContainText("Choose what you need help with.");
+    await expect(form.getByLabel(/^First name/)).toHaveAttribute("aria-invalid", "true");
     await form.getByLabel(/How can we assist you/).selectOption("Request a Certificate");
     await form.getByLabel(/^First name/).fill("Test");
     await form.getByLabel(/^Last name/).fill("Person");
     await form.getByLabel(/^Email/).fill("not-an-email");
     await form.getByLabel(/^Phone/).fill("213-555-0100");
     await form.getByRole("radio", { name: "No" }).check();
-    await form.getByLabel(/How can we help/).fill("Line one\nLine two & more");
-    await form.getByRole("button", { name: "Write email to the district office" }).click();
+    await form.getByLabel(/How can we help/).fill("Line one\nLine two & <b>more</b>");
+    await send.click();
     await expect(summary).toContainText("Enter an email address like name@example.com.");
     await form.getByLabel(/^Email/).fill("test@example.com");
-    await form.getByRole("button", { name: "Write email to the district office" }).click();
-    // The same mailto: link the browser was sent to is offered again in the status message.
-    const status = form.getByRole("status");
-    const again = status.getByRole("link", { name: "open the email again" });
-    const href = (await again.getAttribute("href"))!;
-    const u = new URL(href);
-    expect(u.pathname).toBe("contactCD4@lacity.org");
-    expect(u.searchParams.get("subject")).toBe("CD4 website: Request assistance form (/need-help/)");
-    const body = u.searchParams.get("body")!;
-    for (const line of ["Form: Request assistance", "How can we assist you?: Request a Certificate", "First name: Test", "Email: test@example.com", "Currently unhoused?: No", "How can we help?:\nLine one\nLine two & more"]) expect(body).toContain(line);
-    // It never claims the message was sent; it tells the visitor to press Send and offers a fallback.
-    await expect(status).toContainText("Press Send in your email app to send it.");
-    await expect(page).toHaveURL(/\/need-help\/$/); // still on the page
-    expect(posts).toEqual([]);
+    await send.click();
+    await expect(form.getByRole("status")).toContainText("Your message was sent to the district office.");
+    await expect(form.getByLabel(/^First name/)).toHaveValue(""); // cleared after sending
+    // Other tests run in parallel, so pick out this form's message.
+    const sent = (await (await request.get("http://127.0.0.1:3199/sent")).json()).slice(before).filter((x: { subject: string }) => x.subject.includes("Request assistance"));
+    expect(sent).toHaveLength(1);
+    const m = sent[0];
+    expect(m.auth).toBe("Bearer test-key");
+    expect(m.to).toEqual(["test-inbox@example.com"]); // FORMS_TO; contactCD4@lacity.org when unset
+    expect(m.subject).toBe("CD4 website: Request assistance form (/need-help/)");
+    expect(m.reply_to).toBe("test@example.com");
+    for (const line of ["Form: Request assistance", "How can we assist you?: Request a Certificate", "First name: Test", "Currently unhoused?: No"]) expect(m.text).toContain(line);
+    expect(m.html).toContain("&lt;b&gt;more&lt;/b&gt;"); // answers are escaped in the HTML email
   });
-  test("sign-up page and pop-up use the email sign-up form, naming where they were sent from", async ({ page }) => {
+  test("the form says so when the email service fails, and offers the email app instead", async ({ page }) => {
+    test.skip(!!process.env.BASE_URL, "uses the local stand-in for the email service");
+    await page.goto("/sign-up/");
+    const form = page.getByRole("form", { name: "Sign up for updates form" });
+    await form.getByLabel(/^First name/).fill("force-fail");
+    await form.getByRole("button", { name: "Sign up" }).click();
+    const status = form.getByRole("status");
+    await expect(status).toContainText("Your message could not be sent just now.");
+    await expect(status).not.toContainText("was sent");
+    await expect(status.getByRole("link", { name: "send it from your email app" })).toHaveAttribute("href", /^mailto:contactCD4@lacity\.org\?subject=CD4%20website%3A%20Sign%20up%20for%20updates%20form/);
+  });
+  test("without an email service key, the form opens the email app and does not claim it was sent", async ({ page }) => {
+    await page.route("**/api/forms", (r) => r.fulfill({ status: 503, contentType: "application/json", body: '{"ok":false,"reason":"not-configured"}' }));
+    await page.goto("/sign-up/");
+    const form = page.getByRole("form", { name: "Sign up for updates form" });
+    await form.getByLabel(/^First name/).fill("Ana");
+    await form.getByRole("button", { name: "Sign up" }).click();
+    const status = form.getByRole("status");
+    await expect(status).toContainText("Press Send in your email app to send it.");
+    await expect(status).not.toContainText("was sent");
+  });
+  test("the email route rejects bad input, and quietly drops bot submissions", async ({ request }) => {
+    test.skip(!!process.env.BASE_URL, "uses the local stand-in for the email service");
+    const before = (await (await request.get("http://127.0.0.1:3199/sent")).json()).length;
+    expect((await request.post("/api/forms", { data: { form: "nope", values: {} } })).status()).toBe(400);
+    expect((await request.post("/api/forms", { data: { form: "signup", values: {} } })).status()).toBe(422); // first name required
+    expect((await request.post("/api/forms", { data: { form: "signup", values: { firstName: "A", email: "bad" } } })).status()).toBe(422);
+    expect((await request.post("/api/forms", { data: { form: "signup", website: "spam.example", values: { firstName: "Bot" } } })).status()).toBe(200);
+    const big = "x".repeat(25_000);
+    expect((await request.post("/api/forms", { data: { form: "signup", values: { firstName: big } } })).status()).toBe(413);
+    const after = (await (await request.get("http://127.0.0.1:3199/sent")).json()).slice(before);
+    expect(after.filter((x: { text: string }) => /First name: (A|Bot)\n/.test(x.text))).toHaveLength(0); // nothing sent
+  });
+  test("sign-up form: only first name is required, and side-by-side fields line up", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/sign-up/");
     const form = page.getByRole("form", { name: "Sign up for updates form" });
     await expect(form.getByLabel(/^Email/)).toHaveAttribute("type", "email");
     await expect(page.locator("main iframe")).toHaveCount(0);
+    await expect(form.locator("[required]")).toHaveCount(1);
+    await expect(form.getByLabel(/^First name/)).toHaveAttribute("required", "");
+    // A password manager may inject an element into one field; the row must stay level.
+    await form.locator(".mailform__field").first().evaluate((f) => { const d = document.createElement("div"); d.style.height = "30px"; f.appendChild(d); });
+    for (const [a, b] of [["First name", "Last name"], ["Email", "Phone"]]) {
+      const la = form.getByLabel(new RegExp(`^${a}`)), lb = form.getByLabel(new RegExp(`^${b}`));
+      await expect(la).toBeVisible(); await expect(lb).toBeVisible();
+      const [ba, bb] = [(await la.boundingBox())!, (await lb.boundingBox())!];
+      expect(Math.abs(ba.y - bb.y), `${a}/${b} top`).toBeLessThan(1);
+      expect(Math.abs(ba.height - bb.height), `${a}/${b} height`).toBeLessThan(1);
+    }
   });
   test("grant page states the program is on hold and offers no application", async ({ page }) => {
     await page.goto("/grant-requests/");
@@ -341,9 +386,9 @@ test.describe("home page sections", () => {
     expect((await a11y.boundingBox())!.width).toBeLessThanOrEqual(48);
     await expect(a11y).toHaveCSS("border-top-width", "0px");
   });
-  test("community updates list every update, with no See all link while News & Events is hidden", async ({ page }) => {
+  test("community updates list four updates, with no See all link while News & Events is hidden", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator(".latest__item")).toHaveCount(5);
+    await expect(page.locator(".latest__item")).toHaveCount(4);
     await expect(page.getByRole("link", { name: "See all" })).toHaveCount(0);
     await expect(page.locator("#events-title")).toHaveCount(0); // home Events section disabled
   });
@@ -538,10 +583,10 @@ test.describe("sign-up prompt", () => {
     // The form inside is the email sign-up form (opens the visitor's email app); no Indigov frame.
     await expect(dialog.locator("iframe")).toHaveCount(0);
     const form = dialog.getByRole("form", { name: "Sign up for updates form" });
-    await expect(form.getByRole("button", { name: "Sign up by email" })).toHaveCSS("background-color", "rgb(255, 194, 75)"); // yellow
-    await form.getByRole("button", { name: "Sign up by email" }).click();
+    await expect(form.getByRole("button", { name: "Sign up" })).toHaveCSS("background-color", "rgb(255, 194, 75)"); // yellow
+    await form.getByRole("button", { name: "Sign up" }).click();
     await expect(form.getByRole("alert")).toBeFocused(); // errors stay inside the dialog and in view
-    expect((await form.getByRole("button", { name: "Sign up by email" }).boundingBox())!.y).toBeLessThan(900);
+    expect((await form.getByRole("button", { name: "Sign up" }).boundingBox())!.y).toBeLessThan(900);
     await expect(dialog.getByRole("button", { name: "Close" })).toHaveText("Close"); // visible label beside the X
     await expect(dialog.getByText(/Maybe later|provided by Indigov/)).toHaveCount(0);
     await dialog.getByRole("button", { name: "Close" }).click();
@@ -737,13 +782,13 @@ test.describe("December 2026 changes", () => {
     await expect(page.getByRole("button", { name: /Load the map/ })).toHaveCount(0);
     expect(await page.getByRole("heading", { name: "District boundaries" }).count()).toBe(1);
   });
-  test("FAQ answers who oversees Council District 4, with its source", async ({ page }) => {
+  test("FAQ answers who oversees Council District 4, without links", async ({ page }) => {
     await page.goto("/faq/");
     const panel = page.locator("details.faq__item", { has: page.locator("summary", { hasText: "Who Oversees Council District 4?" }) });
     await panel.locator("summary").click();
     await expect(panel).toContainText("Traci Park");
     await expect(panel).toContainText("caretaker");
-    await expect(panel.getByRole("link", { name: /NBC Los Angeles/ })).toHaveAttribute("href", /nbclosangeles\.com\/news\/local\/traci-park-district-4-caretaker/);
+    await expect(panel.locator("a")).toHaveCount(0); // links removed at the owner's request
   });
 });
 
