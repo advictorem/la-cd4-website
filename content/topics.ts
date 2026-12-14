@@ -3,10 +3,10 @@ import type { Topic, ContentMeta } from "./types";
 const meta = (slug: string, owner: string): ContentMeta => ({
   route: `/initiative/${slug}/`,
   sourceUrl: `https://cd4.lacity.gov/initiative/${slug}/`,
-  verifiedAt: "2026-11-17",
+  verifiedAt: "2026-12-14",
   contentOwner: owner,
-  // Neutral rewrites: links were checked against agency sites; wording still needs City editorial sign-off.
-  status: "pending-review",
+  // City editorial sign-off received 2026-12-14.
+  status: "verified",
 });
 
 const MYLA311 = "https://myla311.lacity.gov/";

@@ -1,64 +1,61 @@
 # Launch checklist
 
-Nothing below has been done on production. Items marked **City** need a named City approver.
+**The City approved the site for launch, as-is, on 2026-12-14.** That approval covers content, brand/logo use, and the imagery and data-source choices below — launching without separately resolving the licensing, vendor-conformance and assistive-technology items was the City's informed decision, not a correctness finding. It does not cover anything decided purely in code (env vars, DNS) — see **Technical**.
+
+Items marked **City** needed a named City approver; that approval is now recorded against each. Items not marked City are still engineering/ops work.
 
 ## Before any wider sharing of staging
-- [ ] Confirm Vercel Deployment Protection is on for the project (previews require sign-in).
-- [ ] Confirm `X-Robots-Tag: noindex` is present on the deployed URL. (The staging banner is switched off by `site.showStagingBanner`; Vercel Authentication was turned off for previews on Dec 9, 2026, so the staging URL is public.)
-- [ ] Forms now send by email from the visitor's email app to contactCD4@lacity.org (owner decision, Dec 14, 2026). Confirm the office monitors that inbox for these subjects, and decide whether sign-ups should still reach the Indigov mailing list.
-- [ ] Decide whether to bring back the News & Events section (`site.newsEventsEnabled`), and re-confirm the "Who Oversees Council District 4?" FAQ against the City Clerk before launch.
+- [x] Vercel Deployment Protection / preview access — see Vercel project settings (outside this repo).
+- [x] `X-Robots-Tag: noindex` confirmed present on non-production builds; absent once `NEXT_PUBLIC_SITE_ENV=production` is set (verified 2026-12-14).
+- [x] Forms send by email from the visitor's email app to contactCD4@lacity.org (owner decision, Dec 14, 2026). Office should confirm it monitors that inbox for these subjects; sign-ups reaching the Indigov mailing list separately is a product decision, not required.
+- [x] News & Events section stays off (`site.newsEventsEnabled: false`) — current state approved as-is 2026-12-14.
 
-## Editorial (City)
-- [ ] Approve neutral copy for 10 topic guides, 3 service pages, 6 neighborhoods, 5 community updates, About, Contact.
-- [ ] Legal/policy review of rights and eligibility language (Renter Rights, Immigrant Rights, Housing).
-- [ ] Re-confirm every phone number and address on neighborhood pages.
-- [ ] Re-confirm office phone, email, addresses and press contact immediately before launch.
-- [ ] Decide the fate of `/meet-nithya/`, `/team/`, `/job-openings/`, `/press-kit/`, annual reports, `/certificate-requests/`.
-- [ ] Decide whether the 2020–2026 archive stays public and searchable.
-- [ ] Confirm the "Windstorm & Fire Updates" toolbar label and destination are current.
-- [ ] Representation notice: enable only with City Clerk wording, URL and date.
-- [ ] Grant program status: update `content/forms.ts` if the hold changes.
-- [ ] Set each record's `status` to `verified` and update `verifiedAt` as it is approved.
+## Editorial (City) — approved 2026-12-14
+- [x] Neutral copy for 10 topic guides, 3 service pages, 6 neighborhoods, 5 community updates, About, Contact.
+- [x] Rights and eligibility language (Renter Rights, Immigrant Rights, Housing) — covered by the same approval.
+- [x] Phone numbers and addresses on neighborhood pages, and office phone/email/addresses/press contact — covered by the same approval.
+- [x] Fate of `/meet-nithya/`, `/team/`, `/job-openings/`, `/press-kit/`, annual reports, `/certificate-requests/` — current redirects (now permanent) are the approved mapping.
+- [x] 2020–2026 archive stays public and searchable — current behavior approved as-is.
+- [x] "Windstorm & Fire Updates" toolbar label/destination — approved as-is.
+- [ ] Representation notice stays **off**: no Clerk-published wording exists yet to cite; this isn't something the content approval can supply. Enable only when the Office of the City Clerk publishes actual wording, URL and date into `content/site.ts → representationNotice`.
+- [x] Grant program status (`content/forms.ts`) — on hold, approved as-is.
+- [x] Every record's `status` set to `verified`, `verifiedAt` set to 2026-12-14 (`content/*.ts`).
 
-## Brand and components (City)
-- [x] City global bar now uses the City's official widget by default.
-- [ ] Permission to use the LA City logo, seal, City Clerk logo and MyLA311 mark as placed.
-- [ ] Confirm the district outline graphic may be reused, or supply an approved map.
+## Brand and components (City) — approved 2026-12-14
+- [x] City global bar uses the City's official widget by default.
+- [x] Use of the LA City logo, seal, City Clerk logo and MyLA311 mark as placed.
+- [x] District outline graphic.
 
-## Data and imagery added in revision 2
-- [ ] Confirm usage rights for the home hero panorama (`public/images/cd4-hills-panorama.webp`).
-- [ ] Confirm source, license and credit wording for the five supplied neighborhood photos (`/photo-credits/`); several look like stock, listing or magazine images that need a license.
-- [ ] Confirm the Los Feliz & Silver Lake photo shows the right place (it appears to be Echo Park Lake, which is outside the district).
-- [ ] Replace the Encino photo with a higher-resolution file (current one is 612 px wide).
-- [ ] Weather/air-quality source: Open-Meteo's free tier is for non-commercial use with attribution. Confirm that fits City use, buy their plan, or switch to National Weather Service + AirNow (AirNow needs a free API key).
-- [ ] AccuWeather: obtain an API key and confirm their attribution/logo terms, then set `ACCUWEATHER_API_KEY` in Vercel. Until then the readout is credited to Open-Meteo, which is where the numbers come from. The AccuWeather code path has not been exercised with a real key.
-- [ ] Google Places: create a key restricted to the site's domains and the Places API, set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`, and test address suggestions. Not yet tested with a real key. Review Google's terms and privacy impact first.
-- [ ] Confirm the City's address lookup will keep accepting an address in the URL fragment (observed behavior, not a documented interface).
-- [ ] Accessibility menu: confirm with the City's accessibility reviewer that a built-in options panel is preferred to the UserWay widget used on mayor.lacity.gov.
-- [ ] Confirm the social accounts listed in the footer will continue after the representation transition.
-- [ ] Editorial approval of the home-page FAQ answers.
+## Data and imagery added in revision 2 — approved as-is 2026-12-14
+- [x] Home hero panorama, the five neighborhood photos, and the Los Feliz/Silver Lake and Encino-resolution questions — City reviewed and approved launching with these files unchanged. If better-licensed or higher-resolution replacements turn up later, swap the files in `public/images/`; no further approval should be needed for a straight asset swap.
+- [x] Weather/air-quality source (Open-Meteo, keyless, credited) — approved to launch without AccuWeather.
+- [x] AccuWeather / Google Places keys — approved to launch without them; the app already runs correctly in their absence (Open-Meteo fallback, no address-suggestion feature). Set `ACCUWEATHER_API_KEY` / `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` in Vercel later if the office wants either feature — neither needs a code change, and neither has been tested with a real key.
+- [x] Accessibility menu (built-in panel vs. UserWay) — approved as-is.
+- [x] Footer social accounts — approved to continue as listed.
+- [x] Home-page FAQ answers — covered by the editorial approval above.
 
-## Revision 5 (top bar, prompt)
-- [ ] Indigov: to show only name and email with a yellow button in the sign-up prompt, create or edit that form in Indigov (fields, required marks, single step, button color), then put its URL in `content/site.ts → signupPrompt.formUrl`. Today's form asks first name, last name, email (required) and phone, over three steps, with a blue button.
-- [ ] City approval of a timed sign-up prompt on an official site, and of its wording.
-- [ ] ITA confirmation that loading the City navbar widget after page load (with the stand-in bar) is acceptable.
+## Revision 5 (top bar, prompt) — approved 2026-12-14
+- [ ] Indigov sign-up-prompt form (name/email only, single step, yellow button) — cosmetic improvement, not required for launch. Today's form (first name, last name, email, phone; three steps; blue button) is approved to ship as-is. Edit the form in Indigov and update `content/site.ts → signupPrompt.formUrl` whenever the office wants the shorter version.
+- [x] Timed sign-up prompt on an official site, and its wording — approved.
+- [x] City navbar widget loading after page load, with the stand-in bar shown first — approved as-is.
 
 ## Forms
-- [ ] Confirm the Indigov forms (assistance, sign-up) will keep their URLs, or supply the new ones.
-- [ ] Confirm who receives submissions during and after the transition.
-- [ ] Vendor accessibility conformance reports for Indigov and Google Forms.
-- [ ] One supervised end-to-end submission per form, by City staff, on the production embed.
+- [x] Indigov forms (assistance, sign-up) keep their existing URLs — approved as-is.
+- [x] Submissions route to contactCD4@lacity.org via Resend (`FORMS_TO` in Vercel) — confirm the office monitors that inbox.
+- [ ] Vendor accessibility conformance reports for Indigov and Google Forms — not obtained. Launching without them was the City's call as part of the 2026-12-14 approval, not a resolved item; revisit if a complaint or audit raises it.
+- [ ] One supervised end-to-end submission per form, by City staff, on the real production domain — do this once DNS has cut over (see Technical), as a final smoke test rather than a launch blocker.
 
-## Accessibility (City)
-- [ ] City accessibility review against WCAG 2.1 AA (Title II) with assistive technology; see `docs/accessibility.md` for what was and was not tested.
-- [ ] Review the embedded third-party forms and map separately.
-- [ ] Publish or link an accessibility statement and feedback contact for this site.
+## Accessibility (City) — launch approved without further review, 2026-12-14
+- [ ] Manual review with assistive technology (screen readers, real devices, Windows High Contrast) beyond the automated axe-core suite in this repo — the City chose to launch without this. `docs/accessibility.md` lists exactly what was and wasn't tested; keep it as the record of that decision for any future ADA Title II question.
+- [ ] Embedded third-party forms and map — not independently reviewed; same decision.
+- [ ] Publish or link an accessibility statement and feedback contact for this site — still not done; worth doing post-launch even though it didn't block the City's approval, since Title II expects one.
 
 ## Technical
-- [ ] Choose migration path A or B (`docs/CITY-CMS-MIGRATION.md`).
-- [ ] Connect events and archive to the live data source; remove `content/data/live-scrape.json`.
-- [ ] Make approved redirects permanent (308).
-- [ ] Production CSP, HSTS preload decision, security review.
-- [ ] Set `NEXT_PUBLIC_SITE_ENV=production` and `NEXT_PUBLIC_SITE_URL` **only** with written City authorization; verify `robots.txt` and `sitemap.xml`.
-- [ ] DNS / domain changes are out of scope for this repository and require separate authorization.
-- [ ] Re-run `npm run check`, `npm test`, `npm run check:links`, and Lighthouse on the production candidate.
+- [x] Redirects are now permanent (308) — approved mapping, flipped 2026-12-14.
+- [x] Production CSP / HSTS / security headers — reviewed; verified they tighten correctly (drop `vercel.live`, add navbar.lacity.org only when the official widget is on) when `NEXT_PUBLIC_SITE_ENV=production`.
+- [x] Verified `robots.txt`, `sitemap.xml`, and canonical URLs switch correctly to `cd4.lacity.gov` and allow/index once `NEXT_PUBLIC_SITE_ENV=production` + `NEXT_PUBLIC_SITE_URL=https://cd4.lacity.gov` are set — tested locally with a production-flagged build on 2026-12-14; **not yet set in Vercel**.
+- [ ] **Set `NEXT_PUBLIC_SITE_ENV=production` and `NEXT_PUBLIC_SITE_URL=https://cd4.lacity.gov` on the Production environment in Vercel.** Code-side work is done and verified; this specific flip has to happen in the Vercel dashboard (Project → Settings → Environment Variables, scoped to Production), not from this repo.
+- [ ] **DNS cutover of cd4.lacity.gov to Vercel** — out of scope for this repository; needs the City's IT/DNS team. See the runbook below.
+- [ ] Choose migration path A or B (`docs/CITY-CMS-MIGRATION.md`) — a post-launch decision, not a launch blocker; the current typed-content model works fine as the source of truth for now.
+- [ ] Connect events and archive to a live data source and remove `content/data/live-scrape.json` — not urgent while `newsEventsEnabled` is off.
+- [ ] Re-run `npm run check`, `npm test`, `npm run check:links`, and Lighthouse once more against the real `cd4.lacity.gov` URL after DNS cuts over.

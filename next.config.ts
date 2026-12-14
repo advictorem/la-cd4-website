@@ -40,18 +40,18 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // Old paths that no longer have their own page in the neutral information architecture.
-    // Temporary (307) on staging; make permanent only once the City approves the mapping.
+    // Permanent (308): City approved this mapping for launch on 2026-12-14.
     return [
-      { source: "/initiatives", destination: "/topics-resources/", permanent: false },
-      { source: "/meet-nithya", destination: "/district-4/", permanent: false },
-      { source: "/team", destination: "/district-4/", permanent: false },
-      { source: "/the-latest", destination: "/", permanent: false },
-      { source: "/press-kit", destination: "/", permanent: false },
-      { source: "/press-releases/annual-reports", destination: "/", permanent: false },
-      { source: "/certificate-requests", destination: "/need-help/", permanent: false },
-      { source: "/job-openings", destination: "/district-4/", permanent: false },
-      { source: "/contact", destination: "/need-help/", permanent: false },
-      { source: "/about", destination: "/district-4/", permanent: false },
+      { source: "/initiatives", destination: "/topics-resources/", permanent: true },
+      { source: "/meet-nithya", destination: "/district-4/", permanent: true },
+      { source: "/team", destination: "/district-4/", permanent: true },
+      { source: "/the-latest", destination: "/", permanent: true },
+      { source: "/press-kit", destination: "/", permanent: true },
+      { source: "/press-releases/annual-reports", destination: "/", permanent: true },
+      { source: "/certificate-requests", destination: "/need-help/", permanent: true },
+      { source: "/job-openings", destination: "/district-4/", permanent: true },
+      { source: "/contact", destination: "/need-help/", permanent: true },
+      { source: "/about", destination: "/district-4/", permanent: true },
     ];
   },
 };

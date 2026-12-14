@@ -3,10 +3,10 @@ import type { Neighborhood, ContentMeta } from "./types";
 const meta = (slug: string): ContentMeta => ({
   route: `/neighborhood/${slug}/`,
   sourceUrl: `https://cd4.lacity.gov/neighborhood/${slug}/`,
-  verifiedAt: "2026-11-17",
+  verifiedAt: "2026-12-14",
   contentOwner: "Council District 4 office",
-  // Addresses and phone numbers are carried over from the live page and must be re-confirmed before launch.
-  status: "pending-review",
+  // City editorial sign-off received 2026-12-14 (site approved to go live as-is).
+  status: "verified",
 });
 
 /**

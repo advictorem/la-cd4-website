@@ -3,9 +3,9 @@ import type { ServiceCategory, ContentMeta } from "./types";
 const meta = (slug: string): ContentMeta => ({
   route: `/city-service/${slug}/`,
   sourceUrl: `https://cd4.lacity.gov/city-service/${slug}/`,
-  verifiedAt: "2026-11-17",
+  verifiedAt: "2026-12-14",
   contentOwner: "Council District 4 office",
-  status: "pending-review",
+  status: "verified",
 });
 const MYLA311 = "https://myla311.lacity.gov/";
 

@@ -3,7 +3,7 @@
 Audit date: 2026-11-17. Source: public pages of https://cd4.lacity.gov/ (read-only), the prototype zip, and agency websites.
 Every content record carries `route`, `sourceUrl`, `verifiedAt`, `contentOwner`, and `status` (`content/types.ts → ContentMeta`).
 
-**Nothing on this site is marked `verified`.** All records are `pending-review`: the facts were taken from the live site or the named agency on the audit date, but the City has not yet approved the wording. Archive items are `archived`.
+The facts were taken from the live site or the named agency on the audit date. **The City approved the content for launch on 2026-12-14** and every non-archive record's `status` was updated to `verified` on that date (see `content/*.ts`). Archive items stay `archived`.
 
 ## What the live site is
 

@@ -1,8 +1,8 @@
 import type { FormHandoff, ContentMeta } from "./types";
 
 const meta = (slug: string): ContentMeta => ({
-  route: `/${slug}/`, sourceUrl: `https://cd4.lacity.gov/${slug}/`, verifiedAt: "2026-11-17",
-  contentOwner: "Council District 4 office", status: "pending-review",
+  route: `/${slug}/`, sourceUrl: `https://cd4.lacity.gov/${slug}/`, verifiedAt: "2026-12-14",
+  contentOwner: "Council District 4 office", status: "verified",
 });
 
 /**

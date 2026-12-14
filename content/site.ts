@@ -69,7 +69,6 @@ export const site = {
 
   /**
    * Office contact details as published on cd4.lacity.gov on the verifiedAt date.
-   * status stays "pending-review" until the City confirms them for the new site.
    */
   contact: {
     phone: "213-473-7004",
@@ -89,9 +88,9 @@ export const site = {
     meta: {
       route: "/need-help/",
       sourceUrl: "https://cd4.lacity.gov/need-help/",
-      verifiedAt: "2026-11-17",
+      verifiedAt: "2026-12-14",
       contentOwner: "Council District 4 office",
-      status: "pending-review",
+      status: "verified",
     } satisfies ContentMeta,
   },
 

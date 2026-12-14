@@ -1,9 +1,9 @@
 import type { HotTopic, ContentMeta } from "./types";
 
-const meta = (slug: string, status: ContentMeta["status"] = "pending-review"): ContentMeta => ({
+const meta = (slug: string, status: ContentMeta["status"] = "verified"): ContentMeta => ({
   route: `/${slug}/`,
   sourceUrl: `https://cd4.lacity.gov/${slug}/`,
-  verifiedAt: "2026-11-17",
+  verifiedAt: "2026-12-14",
   contentOwner: "Council District 4 office",
   status,
 });
