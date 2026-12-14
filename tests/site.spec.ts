@@ -236,6 +236,7 @@ test.describe("forms keep their existing platforms", () => {
     await page.goto("/sign-up/");
     const form = page.getByRole("form", { name: "Sign up for updates form" });
     await form.getByLabel(/^First name/).fill("force-fail");
+    await form.getByLabel(/^Email/).fill("test@example.com");
     await form.getByRole("button", { name: "Sign up" }).click();
     const status = form.getByRole("status");
     await expect(status).toContainText("Your message could not be sent just now.");
@@ -247,6 +248,7 @@ test.describe("forms keep their existing platforms", () => {
     await page.goto("/sign-up/");
     const form = page.getByRole("form", { name: "Sign up for updates form" });
     await form.getByLabel(/^First name/).fill("Ana");
+    await form.getByLabel(/^Email/).fill("ana@example.com");
     await form.getByRole("button", { name: "Sign up" }).click();
     const status = form.getByRole("status");
     await expect(status).toContainText("Press Send in your email app to send it.");
@@ -257,6 +259,7 @@ test.describe("forms keep their existing platforms", () => {
     const before = (await (await request.get("http://127.0.0.1:3199/sent")).json()).length;
     expect((await request.post("/api/forms/", { data: { form: "nope", values: {} } })).status()).toBe(400);
     expect((await request.post("/api/forms/", { data: { form: "signup", values: {} } })).status()).toBe(422); // first name required
+    expect((await request.post("/api/forms/", { data: { form: "signup", values: { firstName: "A" } } })).status()).toBe(422); // email required
     expect((await request.post("/api/forms/", { data: { form: "signup", values: { firstName: "A", email: "bad" } } })).status()).toBe(422);
     expect((await request.post("/api/forms/", { data: { form: "signup", website: "spam.example", values: { firstName: "Bot" } } })).status()).toBe(200);
     const big = "x".repeat(25_000);
@@ -264,14 +267,16 @@ test.describe("forms keep their existing platforms", () => {
     const after = (await (await request.get("http://127.0.0.1:3199/sent")).json()).slice(before);
     expect(after.filter((x: { text: string }) => /First name: (A|Bot)\n/.test(x.text))).toHaveLength(0); // nothing sent
   });
-  test("sign-up form: only first name is required, and side-by-side fields line up", async ({ page }) => {
+  test("sign-up form: first name and email are required, and side-by-side fields line up", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/sign-up/");
     const form = page.getByRole("form", { name: "Sign up for updates form" });
     await expect(form.getByLabel(/^Email/)).toHaveAttribute("type", "email");
     await expect(page.locator("main iframe")).toHaveCount(0);
-    await expect(form.locator("[required]")).toHaveCount(1);
+    await expect(form.locator("[required]")).toHaveCount(2);
     await expect(form.getByLabel(/^First name/)).toHaveAttribute("required", "");
+    await expect(form.getByLabel(/^Email/)).toHaveAttribute("required", "");
+    await expect(form.getByLabel(/^Last name/)).not.toHaveAttribute("required", "");
     // A password manager may inject an element into one field; the row must stay level.
     await form.locator(".mailform__field").first().evaluate((f) => { const d = document.createElement("div"); d.style.height = "30px"; f.appendChild(d); });
     for (const [a, b] of [["First name", "Last name"], ["Email", "Phone"]]) {
@@ -586,6 +591,7 @@ test.describe("sign-up prompt", () => {
     await expect(form.getByRole("button", { name: "Sign up" })).toHaveCSS("background-color", "rgb(255, 194, 75)"); // yellow
     await form.getByRole("button", { name: "Sign up" }).click();
     await expect(form.getByRole("alert")).toBeFocused(); // errors stay inside the dialog and in view
+    await expect(form.getByRole("alert").locator("li")).toHaveText(["Enter your first name.", "Enter your email."]);
     expect((await form.getByRole("button", { name: "Sign up" }).boundingBox())!.y).toBeLessThan(900);
     await expect(dialog.getByRole("button", { name: "Close" })).toHaveText("Close"); // visible label beside the X
     await expect(dialog.getByText(/Maybe later|provided by Indigov/)).toHaveCount(0);
