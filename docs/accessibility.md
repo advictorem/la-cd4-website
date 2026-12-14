@@ -13,7 +13,7 @@ Target: WCAG 2.2 AA as the quality bar; at minimum WCAG 2.1 AA, the technical st
 - Events: chronological list is the default and always available; in the calendar, empty days are plain text and only days with events contain links; month changes are announced.
 - Search results, no-results, copy-link, embed loading and calendar month status use polite live regions.
 - External links open in a new tab (owner request). Each has a visible icon and "(external site, opens in a new tab)" text for screen readers, and `rel="noopener noreferrer"`. Internal links stay in the same tab.
-- Third-party forms and the map load only on request, in titled iframes, with a direct link as the fallback.
+- Third-party forms (Indigov) and the district map (Google My Maps) load straight away in titled iframes (owner request, Dec 2026); there is no separate "open on the provider" link. Automated checks exclude these vendor documents. Known issues inside the Google My Maps frame: a control without a name, `aria-label` on elements that do not allow it, low-contrast and unmarked links in its "Create your own" note, and small "Keyboard shortcuts" targets. These are Google's and need a vendor fix or an alternative map before launch.
 - `prefers-reduced-motion` removes transitions; `forced-colors` keeps borders and current-state indicators; text reflows at 320 CSS px.
 - `lang="en"` on the document; language-menu entries carry their own `lang`.
 

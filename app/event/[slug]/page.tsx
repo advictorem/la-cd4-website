@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { site } from "@/content/site";
 import { Icon } from "@/components/Icon";
 import { eventFallbackPhoto } from "@/content/images";
 import { content, formatDate, todayLA } from "@/lib/content-adapter";
@@ -9,7 +10,8 @@ import { SmartLink, ButtonLink } from "@/components/SmartLink";
 
 export const dynamicParams = false;
 export const revalidate = 3600;
-export const generateStaticParams = () => content.events().map((e) => ({ slug: e.slug }));
+// No event pages are built while the News & Events section is hidden (site.newsEventsEnabled).
+export const generateStaticParams = () => (site.newsEventsEnabled ? content.events() : []).map((e) => ({ slug: e.slug }));
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const e = content.event((await params).slug);
   return e ? pageMeta({ title: e.title, description: `${formatDate(e.date)}${e.location ? ` · ${e.location}` : ""}`, route: `/event/${e.slug}/` }) : {};
@@ -25,7 +27,7 @@ function shortTime(t: string) {
 
 export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
   const e = content.event((await params).slug);
-  if (!e) notFound();
+  if (!e || !site.newsEventsEnabled) notFound();
   const past = e.date < todayLA();
   const time = e.timeText ? shortTime(e.timeText) : "";
   return (

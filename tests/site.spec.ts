@@ -1,5 +1,6 @@
 import { test, expect } from "./fixtures";
-import { requiredRoutes, templates } from "./routes";
+import { requiredRoutes, templates, hiddenRoutes } from "./routes";
+import { site } from "../content/site";
 
 test.describe("routes", () => {
   for (const route of requiredRoutes) {
@@ -45,19 +46,23 @@ test.describe("staging protections", () => {
 });
 
 test.describe("navigation", () => {
-  test("six primary sections, each with a landing page", async ({ page }) => {
+  test("five primary sections (News & Events hidden), each with a landing page", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Primary" });
     const buttons = nav.locator(".site-nav__btn");
-    await expect(buttons).toHaveCount(6);
-    await expect(buttons).toHaveText([/City Services/, /Topics & Resources/, /Neighborhoods/, /News & Events/, /About CD4/, /Contact/]);
+    await expect(buttons).toHaveCount(5);
+    await expect(buttons).toHaveText([/City Services/, /Topics & Resources/, /Neighborhoods/, /About CD4/, /Contact/]);
+    // About CD4 no longer lists the City's district finder or the City Clerk.
+    await page.locator("#nav-btn-about").click();
+    await expect(page.locator("#nav-panel-about")).not.toContainText(/Find your Council District|Office of the City Clerk/);
+    await page.keyboard.press("Escape");
     // Neighborhoods lists its six pages in one column and has no "All" link; its landing page is linked from the home page and breadcrumbs.
     await page.locator("#nav-btn-neighborhoods").click();
     await expect(page.locator("#nav-panel-neighborhoods a")).toHaveCount(6);
     await expect(page.locator("#nav-panel-neighborhoods .site-nav__overview")).toHaveCount(0);
     await expect(page.locator("#nav-panel-neighborhoods .site-nav__group")).toHaveCount(1);
     await page.keyboard.press("Escape");
-    for (const id of ["services", "topics", "news", "about", "contact"]) {
+    for (const id of ["services", "topics", "about", "contact"]) {
       await page.locator(`#nav-btn-${id}`).click();
       const overview = page.locator(`#nav-panel-${id} .site-nav__overview`);
       await expect(overview).toBeVisible();
@@ -135,7 +140,7 @@ test.describe("search", () => {
     await expect(first.locator("mark").first()).toBeVisible();
   });
   test("ranks the obvious page first for common tasks", async ({ page }) => {
-    for (const [q, title] of [["rent increase eviction", "Renter Rights & Assistance"], ["brush clearance", "Public Safety & Preparedness"], ["grant", "Grant requests"], ["governance reform", "City Government & Transparency"], ["solstice hike", "Tom LaBonge Civic Project Solstice Hike"]]) {
+    for (const [q, title] of [["rent increase eviction", "Renter Rights & Assistance"], ["brush clearance", "Public Safety & Preparedness"], ["grant", "Grant requests"], ["governance reform", "City Government & Transparency"]]) {
       await page.goto(`/search/?q=${encodeURIComponent(q)}`);
       await expect(page.locator(".results li").first().getByRole("link"), q).toHaveText(title);
     }
@@ -171,7 +176,7 @@ test.describe("search", () => {
   });
   test("search button is available on small screens too", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto("/events/");
+    await page.goto("/faq/");
     await page.locator(".search-toggle--masthead").click();
     await page.getByRole("search", { name: "Site search" }).getByRole("searchbox").fill("parking");
     await page.keyboard.press("Enter");
@@ -188,13 +193,13 @@ test.describe("forms keep their existing platforms", () => {
       await expect(page.locator("main input:not([type=search]), main textarea, main select")).toHaveCount(0);
     }
   });
-  test("assistance form is framed from Indigov only on request, with a titled iframe and fallback link", async ({ page }) => {
+  test("assistance form is already loaded from Indigov, with no intro box, load button or Open on Indigov link", async ({ page }) => {
     await page.goto("/need-help/");
-    await expect(page.locator("iframe")).toHaveCount(0); // nothing third-party loads until asked
-    const fallback = page.getByRole("link", { name: /Open on Indigov/ });
-    await expect(fallback).toHaveAttribute("href", /^https:\/\/forms\.indigov\.com\/customers\/councilmember-nithyaraman\/7d242ff2/);
-    await page.getByRole("button", { name: "Load the form on this page" }).click();
-    const frame = page.locator("iframe");
+    await expect(page.getByRole("link", { name: /Open on Indigov/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Load the/ })).toHaveCount(0);
+    await expect(page.locator("main")).not.toContainText("hosted by Indigov");
+    const frame = page.locator("main iframe");
+    await expect(frame).toHaveAttribute("src", /^https:\/\/forms\.indigov\.com\/customers\/councilmember-nithyaraman\/7d242ff2/);
     await expect(frame).toHaveAttribute("title", "Request assistance form");
     await expect(frame).toHaveAttribute("src", /^https:\/\/forms\.indigov\.com\//);
   });
@@ -212,6 +217,7 @@ test.describe("forms keep their existing platforms", () => {
 });
 
 test.describe("events", () => {
+  test.skip(!site.newsEventsEnabled, "News & Events section is hidden");
   test("list is the default; calendar is available; empty dates are not interactive", async ({ page }) => {
     await page.goto("/events/");
     await expect(page.getByRole("button", { name: "List" })).toHaveAttribute("aria-pressed", "true");
@@ -275,7 +281,7 @@ test.describe("home page sections", () => {
     await expect(report).toHaveAttribute("href", "https://myla311.lacity.gov/");
     await expect(report.locator("img")).toHaveAttribute("src", /myla311-logo/);
     const h2 = await page.locator("main h2").allTextContents();
-    expect(h2.map((t) => t.trim()).filter((t) => t !== "Accessibility options")).toEqual(["Quick Resource Links", "Am I in District 4?", "Topics & Resources", "Explore Your Neighborhood", "Community Updates", "Events", expect.stringContaining("Elections"), "Contact & Stay Connected", "Frequently Asked Questions"]);
+    expect(h2.map((t) => t.trim()).filter((t) => t !== "Accessibility options")).toEqual(["Quick Resource Links", "Am I in District 4?", "Topics & Resources", "Explore Your Neighborhood", "Community Updates", "Looking for elections, Council records, and public meetings information?", "Contact & Stay Connected", "Frequently Asked Questions"]);
   });
   test("topics are a cluster of ten buttons without descriptions", async ({ page }) => {
     await page.goto("/");
@@ -301,10 +307,11 @@ test.describe("home page sections", () => {
     expect((await a11y.boundingBox())!.width).toBeLessThanOrEqual(48);
     await expect(a11y).toHaveCSS("border-top-width", "0px");
   });
-  test("community updates list shows four dated items and a See all link", async ({ page }) => {
+  test("community updates list every update, with no See all link while News & Events is hidden", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator(".latest__item")).toHaveCount(4);
-    await expect(page.getByRole("link", { name: "See all" })).toHaveAttribute("href", "/news/");
+    await expect(page.locator(".latest__item")).toHaveCount(5);
+    await expect(page.getByRole("link", { name: "See all" })).toHaveCount(0);
+    await expect(page.locator("#events-title")).toHaveCount(0); // home Events section disabled
   });
   test("address check opens the City lookup in a small window with the address filled in", async ({ page }) => {
     await page.addInitScript(() => { (window as unknown as { __opened: unknown[] }).__opened = []; window.open = (...a: unknown[]) => { (window as unknown as { __opened: unknown[] }).__opened.push(a); return { focus() {} } as unknown as Window; }; });
@@ -531,7 +538,7 @@ test.describe("sign-up prompt", () => {
 test("home section titles share one size and weight; quick-link hover has no white icon box", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  for (const name of ["Topics & Resources", "Explore Your Neighborhood", "Community Updates", "Events", "Contact & Stay Connected", "Frequently Asked Questions"]) {
+  for (const name of ["Topics & Resources", "Explore Your Neighborhood", "Community Updates", "Contact & Stay Connected", "Frequently Asked Questions"]) {
     const h = page.getByRole("heading", { level: 2, name, exact: true });
     await expect(h).toHaveCSS("font-size", "48px");
     await expect(h).toHaveCSS("font-weight", "400");
@@ -617,6 +624,7 @@ test("desktop: no bottom action bar, all topic pills shown, search button keeps 
 });
 
 test.describe("event pages", () => {
+  test.skip(!site.newsEventsEnabled, "News & Events section is hidden");
   test("every event has a featured image, a facts card with short dates, and an RSVP control", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     const { events } = await import("../content/events");
@@ -648,6 +656,59 @@ test.describe("event pages", () => {
     await expect(page.locator(".event-facts > div").nth(1).locator("dd")).toHaveText("6:00 PM – 8:30 PM");
     await page.goto("/event/free-world-cup-community-watch-party/");
     await expect(page.locator(".event-facts > div").nth(1).locator("dd")).toHaveText("Doors at 4:00 PM Match at 6:00 PM");
+  });
+});
+
+test.describe("December 2026 changes", () => {
+  test("News & Events pages are switched off and nothing links to them", async ({ page, request }) => {
+    for (const r of hiddenRoutes) expect((await request.get(r)).status(), r).toBe(404);
+    const linkSel = hiddenRoutes.map((r) => `a[href^="${r.replace(/clockshop-night-hike\/$/, "")}"]`).join(", ");
+    for (const route of ["/", "/site-map/", "/wildfire-recovery-resources/", "/neighborhood/encino/"]) {
+      await page.goto(route);
+      await expect(page.locator(linkSel), route).toHaveCount(0);
+    }
+    const xml = await (await request.get("/sitemap.xml")).text();
+    expect(xml).not.toMatch(/\/(news|events|event|press-releases|newsletters)\//);
+    await page.goto("/search/?q=hike");
+    await expect(page.locator(".results a[href^='/event/']")).toHaveCount(0);
+  });
+  test("header and footer show only the City seal; Valley Office gone; small legal line; no staging banner", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto("/");
+    const seal = page.locator(".wordmark img");
+    await expect(seal).toHaveAttribute("src", /la-city-seal-320\.png/);
+    expect((await seal.boundingBox())!.height).toBeGreaterThanOrEqual(76);
+    await expect(page.locator('img[src*="la-city-logo"]')).toHaveCount(0);
+    await expect(page.locator(".site-footer__id img")).toHaveAttribute("alt", "Seal of the City of Los Angeles");
+    await expect(page.locator("body")).not.toContainText(/Valley Office|13103 Ventura/);
+    await expect(page.locator(".site-footer__legal")).toHaveCSS("font-size", "12px");
+    await expect(page.locator(".staging-banner")).toHaveCount(0);
+    await expect(page.locator("body")).not.toContainText("Staging preview");
+  });
+  test("no review-date or source-date footnotes; share control remains", async ({ page }) => {
+    for (const route of ["/wildfire-recovery-resources/", "/initiative/parks/", "/district-4/", "/need-help/", "/faq/"]) {
+      await page.goto(route);
+      await expect(page.locator("main"), route).not.toContainText(/Page reviewed|Last reviewed|Content owner|Source information dated/);
+      await expect(page.locator("main .share")).toHaveCount(1);
+    }
+  });
+  test("About CD4 opens with the live district map under 'District boundaries'", async ({ page }) => {
+    await page.goto("/district-4/");
+    await expect(page.locator(".page-header")).not.toContainText("One of fifteen");
+    const first = page.locator("main .container > section").first();
+    await expect(first.getByRole("heading", { level: 2 })).toHaveText("District boundaries");
+    await expect(first).toContainText("The City redraws Council district boundaries once every ten years. The current map was adopted by the City Council in December 2021 and took effect on January 1, 2022.");
+    await expect(first.locator("iframe")).toHaveAttribute("src", /google\.com\/maps/);
+    await expect(page.getByRole("button", { name: /Load the map/ })).toHaveCount(0);
+    expect(await page.getByRole("heading", { name: "District boundaries" }).count()).toBe(1);
+  });
+  test("FAQ answers who oversees Council District 4, with its source", async ({ page }) => {
+    await page.goto("/faq/");
+    const panel = page.locator("details.faq__item", { has: page.locator("summary", { hasText: "Who Oversees Council District 4?" }) });
+    await panel.locator("summary").click();
+    await expect(panel).toContainText("Traci Park");
+    await expect(panel).toContainText("caretaker");
+    await expect(panel.getByRole("link", { name: /NBC Los Angeles/ })).toHaveAttribute("href", /nbclosangeles\.com\/news\/local\/traci-park-district-4-caretaker/);
   });
 });
 
@@ -802,5 +863,5 @@ test("internal links: every link on every required page resolves", async ({ page
     if (hash && !(await res.text()).includes(`id="${hash}"`)) bad.push(`${href} (from ${from}) -> missing #${hash}`);
   }
   expect(bad).toEqual([]);
-  expect(seen.size).toBeGreaterThan(60);
+  expect(seen.size).toBeGreaterThan(30);
 });

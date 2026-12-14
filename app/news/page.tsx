@@ -1,3 +1,5 @@
+import { site } from "@/content/site";
+import { notFound } from "next/navigation";
 import { content, splitEvents, todayLA, formatDate } from "@/lib/content-adapter";
 import { archiveNote } from "@/content/events";
 import { pageMeta } from "@/lib/metadata";
@@ -11,6 +13,7 @@ export const revalidate = 3600;
 export const metadata = pageMeta({ title: "News & Events", description: "Events, community updates, and the archive of earlier press releases and newsletters.", route: "/news/" });
 
 export default function NewsPage() {
+  if (!site.newsEventsEnabled) notFound(); // section hidden: see site.newsEventsEnabled
   const { upcoming } = splitEvents(content.events(), todayLA());
   const pr = content.pressReleases().slice(0, 4);
   const nl = content.newsletters().slice(0, 4);

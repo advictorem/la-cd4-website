@@ -4,7 +4,7 @@ A neutral, service-first website for City of Los Angeles Council District 4, bui
 **This is not the official site.** The live site at https://cd4.lacity.gov/ is untouched; nothing here writes to its CMS, DNS, forms, or any City system.
 
 - Stack: Next.js 16 (App Router), React 19, TypeScript, plain CSS with design tokens. No analytics, trackers, or cookie banners.
-- Hosting: Vercel preview (non-production) deployments only. Every non-production build is `noindex` and shows a staging banner.
+- Hosting: Vercel preview (non-production) deployments only. Every non-production build is `noindex`. The staging banner can be shown with `site.showStagingBanner` (off since Dec 2026).
 
 ## Run it
 
@@ -61,7 +61,7 @@ public/brand/            Official marks, unmodified (see docs/design-system.md#o
 ## Key user journeys
 
 1. **Report a problem** — Home → "Report a City Issue" or the MyLA311 quick action → myla311.lacity.gov.
-2. **Get help from the district office** — "Get Help" → `/need-help/` → the existing Indigov form, framed on request or opened directly.
+2. **Get help from the district office** — "Get Help" → `/need-help/` → the existing Indigov form, loaded on the page.
 3. **Find a program** — Topics & Resources → a guide → the responsible agency's page.
 4. **Find something local** — Neighborhoods → a neighborhood → councils, libraries, stations, parks, and area projects.
 5. **Search** — any page → `/search/?q=…` (server-rendered full-text results with snippets; works without JavaScript).
@@ -75,3 +75,11 @@ public/brand/            Official marks, unmodified (see docs/design-system.md#o
 - Former-administration material lives only in the labeled archive, with original dates.
 
 See `docs/launch-checklist.md` for what must happen before any production use.
+
+## Section switches (`content/site.ts`)
+
+| Switch | Current | Effect |
+|---|---|---|
+| `newsEventsEnabled` | `false` | News hub, events, event pages, press releases and newsletters return 404; the News & Events menu, home Events section, site-map entries, search results and sitemap entries are removed. Community update pages stay. |
+| `showStagingBanner` | `false` | Yellow staging notice at the top of non-production builds. |
+

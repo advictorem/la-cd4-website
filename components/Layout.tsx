@@ -66,23 +66,13 @@ export function EmptyState({ title, children, actions }: { title: string; childr
 
 /** Page footer strip: review date, source, share. */
 /** shareOnly: no review line, share control centered (neighborhood pages). */
+/**
+ * End-of-page share control, centered. The review-date and content-owner footnotes were removed at the
+ * owner's request (Dec 2026); review dates stay in each page's ContentMeta for the content audit.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function PageFoot({ meta, title, shareOnly }: { meta?: ContentMeta; title: string; shareOnly?: boolean }) {
-  if (shareOnly) return <div className="page-foot page-foot--center"><ShareControl title={title} /></div>;
-  return (
-    <div className="page-foot">
-      <p className="meta-line">
-        {meta ? (
-          <>
-            <span>Last reviewed <time dateTime={meta.verifiedAt}>{formatDate(meta.verifiedAt)}</time></span>
-            <span>Content owner: {meta.contentOwner}</span>
-          </>
-        ) : (
-          <span>Last reviewed <time dateTime={site.lastContentReview}>{formatDate(site.lastContentReview)}</time></span>
-        )}
-      </p>
-      <ShareControl title={title} />
-    </div>
-  );
+  return <div className="page-foot page-foot--center"><ShareControl title={title} /></div>;
 }
 
 /** Get Help / 311 actions used at the end of resource pages. */
@@ -122,8 +112,9 @@ export function RepresentationNotice() {
   );
 }
 
+/** Turned off at the owner's request (Dec 2026). Set site.showStagingBanner to true to bring it back on non-production builds. */
 export function StagingBanner() {
-  if (site.isProduction) return null;
+  if (site.isProduction || !site.showStagingBanner) return null;
   return (
     <div className="staging-banner" role="region" aria-label="Staging notice">
       <div className="container"><strong>Staging preview.</strong> This is a design review build, not the official Council District 4 website. For City services visit <a href={site.liveOrigin}>cd4.lacity.gov</a>.</div>

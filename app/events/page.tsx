@@ -1,3 +1,5 @@
+import { site } from "@/content/site";
+import { notFound } from "next/navigation";
 import { content, splitEvents, todayLA } from "@/lib/content-adapter";
 import { pageMeta } from "@/lib/metadata";
 import { PageHeader, PageFoot } from "@/components/Layout";
@@ -8,6 +10,7 @@ export const revalidate = 3600;
 export const metadata = pageMeta({ title: "Events", description: "Upcoming and past community events in Council District 4.", route: "/events/" });
 
 export default function EventsPage() {
+  if (!site.newsEventsEnabled) notFound(); // section hidden: see site.newsEventsEnabled
   const today = todayLA();
   const { upcoming, past } = splitEvents(content.events(), today);
   return (

@@ -1,5 +1,6 @@
+import { site } from "@/content/site";
 import { notFound } from "next/navigation";
-import { content, formatDate } from "@/lib/content-adapter";
+import { content } from "@/lib/content-adapter";
 import { pageMeta } from "@/lib/metadata";
 import { PageHeader, PageFoot, ContactActions, Notice } from "@/components/Layout";
 import { ResourceLinkList, TopicCard } from "@/components/Cards";
@@ -20,12 +21,7 @@ export default async function HotTopicPage({ params }: { params: Promise<{ slug:
   const hoods = h.neighborhoods.map((s) => content.neighborhood(s)!).filter(Boolean);
   return (
     <>
-      <PageHeader title={h.title} lede={h.summary} color={h.color} icon={h.icon} eyebrow={h.kicker} crumbs={[{ label: "News & Events", href: "/news/" }, { label: h.title }]}>
-        <p className="meta-line" style={{ marginTop: "var(--s4)" }}>
-          <span>Source information dated <time dateTime={h.sourceUpdated}>{formatDate(h.sourceUpdated, { year: "numeric", month: "long" })}</time></span>
-          <span>Page reviewed <time dateTime={h.meta.verifiedAt}>{formatDate(h.meta.verifiedAt)}</time></span>
-        </p>
-      </PageHeader>
+      <PageHeader title={h.title} lede={h.summary} color={h.color} icon={h.icon} eyebrow={h.kicker} crumbs={site.newsEventsEnabled ? [{ label: "News & Events", href: "/news/" }, { label: h.title }] : [{ label: h.title }]} />
       <div className="container section">
         <div className="split">
           <div data-color={h.color}>

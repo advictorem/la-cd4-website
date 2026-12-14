@@ -4,7 +4,8 @@ Nothing below has been done on production. Items marked **City** need a named Ci
 
 ## Before any wider sharing of staging
 - [ ] Confirm Vercel Deployment Protection is on for the project (previews require sign-in).
-- [ ] Confirm the staging banner and `X-Robots-Tag: noindex` are present on the deployed URL.
+- [ ] Confirm `X-Robots-Tag: noindex` is present on the deployed URL. (The staging banner is switched off by `site.showStagingBanner`; Vercel Authentication was turned off for previews on Dec 9, 2026, so the staging URL is public.)
+- [ ] Decide whether to bring back the News & Events section (`site.newsEventsEnabled`), and re-confirm the "Who Oversees Council District 4?" FAQ against the City Clerk before launch.
 
 ## Editorial (City)
 - [ ] Approve neutral copy for 10 topic guides, 3 service pages, 6 neighborhoods, 5 community updates, About, Contact.

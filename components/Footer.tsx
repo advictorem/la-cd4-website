@@ -24,7 +24,7 @@ export function Footer() {
         <div className="site-footer__top">
           <div className="site-footer__id">
             <a href="https://lacity.gov/" aria-label="City of Los Angeles website">
-              <Image src="/brand/la-city-logo.svg" alt="LACity.gov" width={118} height={52} unoptimized loading="eager" />
+              <Image src="/brand/la-city-seal-320.png" alt="Seal of the City of Los Angeles" width={160} height={160} loading="eager" />
             </a>
             <p><strong>Council District 4</strong><br />City of Los Angeles</p>
           </div>

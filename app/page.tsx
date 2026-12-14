@@ -99,13 +99,14 @@ export default function HomePage() {
         <div className="container">
           <div className="latest-head">
             <h2 id="updates-title" className="section-title">Community Updates</h2>
-            <SmartLink className="arrow-link" href="/news/">See all <Icon name="arrow" size={16} /></SmartLink>
+            {site.newsEventsEnabled && <SmartLink className="arrow-link" href="/news/">See all <Icon name="arrow" size={16} /></SmartLink>}
           </div>
-          <LatestList items={updates.slice(0, 4)} />
+          {/* With the News & Events section hidden there is no "see all" page, so every update is listed here. */}
+          <LatestList items={site.newsEventsEnabled ? updates.slice(0, 4) : updates} />
         </div>
       </section>
 
-      <section className="section" aria-labelledby="events-title">
+      {site.newsEventsEnabled && <section className="section" aria-labelledby="events-title">
         <div className="container">
           <SectionHead home id="events-title" title="Events"
             action={<SmartLink className="arrow-link" href="/events/">Events calendar and past events <Icon name="arrow" size={16} /></SmartLink>} />
@@ -116,7 +117,7 @@ export default function HomePage() {
             </EmptyState>
           )}
         </div>
-      </section>
+      </section>}
 
       <section className="section section--tight" aria-labelledby="clerk-title">
         <div className="container">

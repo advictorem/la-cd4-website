@@ -85,7 +85,7 @@ export function SiteHeader() {
       <div className="container">
         <div className="masthead">
           <Link href="/" className="wordmark">
-            <Image src="/brand/la-city-logo.svg" alt="" width={100} height={44} unoptimized priority />
+            <Image src="/brand/la-city-seal-320.png" alt="" width={160} height={160} className="wordmark__seal" priority />
             <span className="wordmark__rule" aria-hidden="true" />
             <span className="wordmark__text">
               <span className="wordmark__name">Council District 4</span>

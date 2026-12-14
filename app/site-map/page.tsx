@@ -1,3 +1,4 @@
+import { site } from "@/content/site";
 import { content } from "@/lib/content-adapter";
 import { primaryNav } from "@/content/navigation";
 import { pageMeta } from "@/lib/metadata";
@@ -20,12 +21,12 @@ export default function SiteMapPage() {
               </ul>
             </section>
           ))}
-          <section>
+          {site.newsEventsEnabled && <section>
             <h2 style={{ fontSize: "var(--step-2)" }}>Events</h2>
             <ul role="list" className="stack" style={{ marginTop: "var(--s3)", ["--flow" as string]: "0.4rem" }}>
               {content.events().map((e) => <li key={e.slug}><SmartLink href={`/event/${e.slug}/`}>{e.title}</SmartLink></li>)}
             </ul>
-          </section>
+          </section>}
           <section>
             <h2 style={{ fontSize: "var(--step-2)" }}>Utilities</h2>
             <ul role="list" className="stack" style={{ marginTop: "var(--s3)", ["--flow" as string]: "0.4rem" }}>

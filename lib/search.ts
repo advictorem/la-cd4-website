@@ -28,17 +28,17 @@ export function buildIndex(): SearchDoc[] {
     body: content.topics().map((t) => `${t.title}: ${t.summary}`).join(" ") });
   add({ url: "/neighborhoods/", title: "Neighborhoods", section: "Neighborhoods", description: "Local resources for the six neighborhood areas of Council District 4.", keywords: "neighborhood areas map",
     body: content.neighborhoods().map((n) => `${n.title}. ${n.overview[0]}`).join(" ") });
-  add({ url: "/news/", title: "News & Events", section: "News & Events", description: "Events, community updates, and the archive of earlier press releases and newsletters.", keywords: "news updates hot topics latest",
+  if (site.newsEventsEnabled) add({ url: "/news/", title: "News & Events", section: "News & Events", description: "Events, community updates, and the archive of earlier press releases and newsletters.", keywords: "news updates hot topics latest",
     body: content.hotTopics().map((h) => `${h.title}: ${h.summary}`).join(" ") });
-  add({ url: "/events/", title: "Events", section: "News & Events", description: "Upcoming and past community events in Council District 4.", keywords: "calendar events",
+  if (site.newsEventsEnabled) add({ url: "/events/", title: "Events", section: "News & Events", description: "Upcoming and past community events in Council District 4.", keywords: "calendar events",
     body: content.events().map((e) => `${e.title} ${formatDate(e.date)}`).join(". ") });
   add({ url: "/district-4/", title: "About Council District 4", section: "About CD4", description: "Geography of the district and how the district office serves residents.", keywords: "about map boundaries redistricting bridge district",
     body: "Council District 4 extends from the San Fernando Valley across the Santa Monica Mountains to central Los Angeles. Silver Lake, Los Feliz, Hollywood Hills, Studio City, Sherman Oaks, Van Nuys, Encino, Reseda. Hollywood Bowl, Ford Theatre, Griffith Observatory, Hollywood Sign, Ventura Boulevard, Hillhurst Avenue. District boundaries adopted December 2021, effective January 1, 2022. Office of the City Clerk." });
   add({ url: "/faq/", title: "Frequently asked questions", section: "About CD4", description: "Answers to common questions about housing, safety, and contacting the district office.", keywords: "faq questions answers help",
     body: faqCategories.map((c) => `${c.title}. ${c.items.map((f) => `${f.q} ${f.a}`).join(" ")}`).join(" ") });
-  add({ url: "/press-releases/", title: "Press release archive (2020–2026)", section: "Archive", description: "Historical press releases and statements, with original dates.", keywords: "archive press statements",
+  if (site.newsEventsEnabled) add({ url: "/press-releases/", title: "Press release archive (2020–2026)", section: "Archive", description: "Historical press releases and statements, with original dates.", keywords: "archive press statements",
     body: content.pressReleases().map((p) => p.title).join(". ") });
-  add({ url: "/newsletters/", title: "Newsletter archive (2020–2026)", section: "Archive", description: "Historical district newsletters, with original dates.", keywords: "archive newsletter",
+  if (site.newsEventsEnabled) add({ url: "/newsletters/", title: "Newsletter archive (2020–2026)", section: "Archive", description: "Historical district newsletters, with original dates.", keywords: "archive newsletter",
     body: content.newsletters().map((p) => p.title).join(". ") });
 
   for (const c of content.serviceCategories())
@@ -56,7 +56,7 @@ export function buildIndex(): SearchDoc[] {
   for (const f of content.forms())
     add({ url: `/${f.slug}/`, title: f.slug === "need-help" ? "Contact & get help" : f.title, section: "Contact", description: f.summary, keywords: "contact form email phone office",
       body: `${f.body.join(" ")} ${f.availability?.note ?? ""} ${links(f.alternatives)} ${f.slug === "need-help" ? `${site.contact.phone} ${site.contact.email} ${site.contact.offices.map((o) => `${o.name} ${o.lines.join(" ")}`).join(" ")}` : ""}` });
-  for (const e of content.events())
+  if (site.newsEventsEnabled) for (const e of content.events())
     add({ url: `/event/${e.slug}/`, title: e.title, section: "Events", description: `${formatDate(e.date)}${e.location ? ` · ${e.location}` : ""}`, keywords: "event",
       body: `${e.summary ?? ""} ${e.timeText ?? ""} ${e.location ?? ""}` });
   cache = docs;

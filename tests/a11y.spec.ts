@@ -12,7 +12,9 @@ for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mo
     for (const route of templates) {
       test(route, async ({ page }) => {
         await page.goto(route);
-        const results = await new AxeBuilder({ page }).withTags(tags).analyze();
+        // Embedded third-party documents (Indigov forms, Google My Maps) are the vendors' pages and are excluded;
+        // their known issues are listed in docs/accessibility.md.
+        const results = await new AxeBuilder({ page }).withTags(tags).exclude(".embed iframe").analyze();
         expect(results.violations.map((v) => `${v.impact}: ${v.id} — ${v.nodes.length} node(s): ${v.nodes[0]?.html.slice(0, 120)}`)).toEqual([]);
       });
     }
@@ -36,13 +38,12 @@ for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mo
         await page.goto("/district-4/");
         await expect(page.getByRole("dialog")).toBeVisible({ timeout: 20_000 });
         // The framed Indigov form is the vendor's document and is excluded here; it needs its own review (docs/accessibility.md).
-        const results = await new AxeBuilder({ page }).withTags(tags).exclude("dialog iframe").analyze();
+        const results = await new AxeBuilder({ page }).withTags(tags).exclude("dialog iframe").exclude(".embed iframe").analyze();
         expect(results.violations.map((v) => `${v.impact}: ${v.id} — ${v.nodes[0]?.html.slice(0, 120)}`)).toEqual([]);
       });
     });
-    test("calendar view and language menu", async ({ page }) => {
-      await page.goto("/events/");
-      await page.getByRole("button", { name: "Calendar" }).click();
+    test("language menu", async ({ page }) => {
+      await page.goto("/faq/");
       await page.getByRole("button", { name: "Select language" }).click();
       const results = await new AxeBuilder({ page }).withTags(tags).analyze();
       expect(results.violations.map((v) => `${v.impact}: ${v.id} — ${v.nodes[0]?.html.slice(0, 120)}`)).toEqual([]);

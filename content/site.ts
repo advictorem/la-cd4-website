@@ -19,6 +19,16 @@ export const site = {
   liveOrigin: "https://cd4.lacity.gov",
   lastContentReview: "2026-11-17",
 
+  /** Staging notice bar at the top of non-production builds. Off at the owner's request (Dec 2026). */
+  showStagingBanner: false,
+
+  /**
+   * News & Events section (news hub, events, event pages, press releases, newsletters).
+   * Hidden at the owner's request (Dec 2026): the pages return "not found" and every link to them is removed.
+   * The code and content stay; set to true to bring the section back.
+   */
+  newsEventsEnabled: false,
+
   /** "official" loads the City widget from navbar.lacity.org (default); "static" shows only the built-in copy of that bar. */
   cityNavbar: (process.env.NEXT_PUBLIC_CITY_NAVBAR === "static" ? "static" : "official") as "official" | "static",
 
@@ -67,7 +77,6 @@ export const site = {
     email: "contactCD4@lacity.org",
     offices: [
       { name: "City Hall Office", lines: ["200 N Spring St., Suite 415", "Los Angeles, CA 90012"] },
-      { name: "Valley Office", lines: ["13103 Ventura Blvd., Suite 100", "Studio City, CA 91604"] },
     ],
     pressEmail: "cd4comms@lacity.org",
     social: [
@@ -125,7 +134,7 @@ export const site = {
   },
 
   cityClerk: {
-    heading: "Elections, Council records, and public meetings",
+    heading: "Looking for elections, Council records, and public meetings information?",
     body: "The Office of the City Clerk administers City elections and keeps the official record of City Council actions, including Council files, agendas, and votes.",
     links: [
       { label: "Office of the City Clerk", href: "https://clerk.lacity.gov/" },

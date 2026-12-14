@@ -1,8 +1,10 @@
 export interface NavLink { label: string; href: string; description?: string }
 export interface NavSection { id: string; label: string; href: string; overview: string; /** Hide the "All …" link at the top of the dropdown. */ hideOverview?: boolean; groups: { heading?: string; links: NavLink[] }[] }
 
-/** Six primary sections. Every section has a real landing page (href). */
-export const primaryNav: NavSection[] = [
+import { site } from "./site";
+
+/** Primary sections. Every section has a real landing page (href). */
+const allSections: NavSection[] = [
   {
     id: "services", label: "City Services", href: "/city-services/", overview: "All City services",
     groups: [
@@ -80,8 +82,6 @@ id: "neighborhoods", label: "Neighborhoods", href: "/neighborhoods/", overview: 
         { label: "District geography & map", href: "/district-4/#map" },
         { label: "How the district office helps", href: "/district-4/#how-the-office-helps" },
         { label: "Frequently asked questions", href: "/faq/" },
-        { label: "Find your Council District", href: "https://neighborhoodinfo.lacity.gov/" },
-        { label: "Office of the City Clerk", href: "https://clerk.lacity.gov/" },
       ] },
     ],
   },
@@ -98,3 +98,6 @@ id: "neighborhoods", label: "Neighborhoods", href: "/neighborhoods/", overview: 
     ],
   },
 ];
+
+/** The News & Events menu is left out while that section is hidden (site.newsEventsEnabled). */
+export const primaryNav: NavSection[] = allSections.filter((s) => s.id !== "news" || site.newsEventsEnabled);

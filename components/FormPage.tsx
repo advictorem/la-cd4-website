@@ -6,7 +6,6 @@ import { AccessibleEmbed } from "./AccessibleEmbed";
 import { ResourceLinkList } from "./Cards";
 import { SmartLink, ButtonLink } from "./SmartLink";
 
-const providerName = (platform: string) => platform.split(" (")[0];
 
 /**
  * Template for pages that hand off to an existing official form.
@@ -34,8 +33,7 @@ export function FormPage({ slug, heading, crumbLabel, before, aside }: { slug: s
 
             {f.embed === "iframe" && f.formUrl && (
               <section style={{ marginTop: "var(--s6)" }} aria-label={`${f.title} form`}>
-                <AccessibleEmbed title={`${f.title} form`} src={f.formUrl} fallbackUrl={f.formUrl} provider={providerName(f.platform)}
-                  privacyNote={`This is the district’s existing official form, hosted by ${providerName(f.platform)}. What you enter is sent to that service and the district office, not stored by this website.${site.isProduction ? "" : " This is a staging preview: the form below is live, so please do not submit test entries."}`} />
+                <AccessibleEmbed title={`${f.title} form`} src={f.formUrl} />
               </section>
             )}
             {f.embed === "link-only" && f.formUrl && state !== "on-hold" && (
