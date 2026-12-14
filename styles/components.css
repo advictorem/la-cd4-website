@@ -609,3 +609,38 @@ html[data-citynav="loaded"] #citybar-fallback { display: none; }
 /* About CD4: the live district map at the top of the page */
 .map-frame { border: 1px solid var(--line); border-radius: var(--radius-m); overflow: hidden; }
 @media (max-width: 40rem) { .map-frame iframe { height: 420px; } }
+
+/* ---------- Email forms (open the visitor's email app) ---------- */
+.mailform { display: grid; gap: var(--s4); }
+.mailform__req { font-size: 0.9375rem; color: var(--ink-2); }
+.mailform__grid { display: grid; gap: var(--s4) var(--s5); }
+@media (min-width: 40rem) { .mailform__grid { grid-template-columns: 1fr 1fr; } .mailform__field--full { grid-column: 1 / -1; } }
+.mailform__field { display: grid; gap: var(--s2); min-width: 0; border: 0; margin: 0; padding: 0; }
+.mailform__field > label, .mailform__field legend { font-weight: 700; color: var(--ink); padding: 0; }
+.mailform__star { color: var(--red-accent); }
+.mailform__hint { font-size: 0.9375rem; color: var(--ink-2); }
+.mailform input:not([type=radio]), .mailform select, .mailform textarea { width: 100%; min-height: 48px; padding: 0.625rem var(--s3); border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: #fff; color: var(--ink); font: inherit; }
+.mailform textarea { min-height: 9rem; resize: vertical; }
+.mailform [aria-invalid="true"]:is(input, select, textarea) { border-color: var(--red-accent); box-shadow: inset 0 0 0 1px var(--red-accent); }
+.mailform__err { font-size: 0.9375rem; font-weight: 700; color: var(--red-ink); }
+.mailform__count { font-size: 0.875rem; color: var(--muted); text-align: right; }
+.mailform__radios { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); }
+.mailform__radios label { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; font-weight: 400; }
+.mailform__radios input { width: 20px; height: 20px; accent-color: var(--city-navy); }
+.mailform__actions { display: grid; gap: var(--s2); justify-items: start; }
+.mailform__submit { min-height: 52px; }
+.mailform__note { font-size: 0.9375rem; color: var(--ink-2); max-width: 60ch; }
+.mailform__status:empty { display: none; }
+.mailform__status p { padding: var(--s4); border-radius: var(--radius-s); background: #fff7df; border: 1px solid #e8c766; color: var(--ink); }
+.mailform__errors { padding: var(--s4) var(--s5); border: 2px solid var(--red-accent); border-radius: var(--radius-s); background: #fff; }
+.mailform__errors h3 { font-size: var(--step-0); margin-bottom: var(--s2); }
+.mailform__errors ul { margin: 0; padding-left: 1.25rem; }
+.mailform__errors a { color: var(--red-ink); font-weight: 700; }
+.mailform__errors:focus { outline: var(--focus); outline-offset: 2px; }
+/* In the sign-up pop-up */
+.mailform--compact { padding: var(--s5); color: var(--ink); text-align: left; }
+.mailform--compact .mailform__grid { grid-template-columns: 1fr 1fr; gap: var(--s3); }
+.mailform--compact .mailform__submit { width: 100%; justify-content: center; background: var(--city-gold); border-color: var(--city-gold); color: var(--city-navy); }
+.mailform--compact .mailform__actions { justify-items: stretch; }
+.mailform--compact .mailform__note, .mailform--compact .mailform__req, .mailform--compact .mailform__hint { font-size: 0.8125rem; }
+@media (max-width: 30rem) { .mailform--compact .mailform__grid { grid-template-columns: 1fr; } }

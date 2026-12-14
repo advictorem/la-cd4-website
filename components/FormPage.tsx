@@ -3,6 +3,11 @@ import { content } from "@/lib/content-adapter";
 import { site } from "@/content/site";
 import { PageHeader, PageFoot, Notice } from "./Layout";
 import { AccessibleEmbed } from "./AccessibleEmbed";
+import { EmailForm } from "./EmailForm";
+import { emailForms } from "@/content/email-forms";
+
+/** Pages whose form now sends by email to the district inbox instead of through Indigov (Dec 2026). */
+const emailFormFor: Record<string, keyof typeof emailForms | undefined> = { "need-help": "assistance", "sign-up": "signup" };
 import { ResourceLinkList } from "./Cards";
 import { SmartLink, ButtonLink } from "./SmartLink";
 
@@ -31,7 +36,11 @@ export function FormPage({ slug, heading, crumbLabel, before, aside }: { slug: s
             {before}
             <div className="prose">{f.body.map((p, i) => <p key={i}>{p}</p>)}</div>
 
-            {f.embed === "iframe" && f.formUrl && (
+            {emailFormFor[slug] ? (
+              <section style={{ marginTop: "var(--s6)" }} aria-label={`${f.title} form`}>
+                <EmailForm form={emailForms[emailFormFor[slug]!]} />
+              </section>
+            ) : f.embed === "iframe" && f.formUrl && (
               <section style={{ marginTop: "var(--s6)" }} aria-label={`${f.title} form`}>
                 <AccessibleEmbed title={`${f.title} form`} src={f.formUrl} />
               </section>

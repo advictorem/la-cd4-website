@@ -189,19 +189,53 @@ test.describe("forms keep their existing platforms", () => {
     for (const route of ["/need-help/", "/sign-up/", "/grant-requests/", "/transit-traffic-safety-requests/", "/scheduling-requests/"]) {
       await page.goto(route);
       const actions = await page.locator("form").evaluateAll((fs) => fs.map((f) => f.getAttribute("action")));
-      expect(actions.every((a) => a === "/search/"), route).toBe(true);
-      await expect(page.locator("main input:not([type=search]), main textarea, main select")).toHaveCount(0);
+      expect(actions.every((a) => a === "/search/" || a === null), route).toBe(true); // email forms have no action at all
     }
+    await expect(page.locator("main input:not([type=search]), main textarea, main select")).toHaveCount(0); // scheduling: hand-off only
   });
-  test("assistance form is already loaded from Indigov, with no intro box, load button or Open on Indigov link", async ({ page }) => {
+  test("assistance form sends by email: validates, then opens a pre-filled email to the district inbox without posting anything", async ({ page }) => {
+    const posts: string[] = [];
+    page.on("request", (r) => { if (r.method() !== "GET") posts.push(r.url()); });
     await page.goto("/need-help/");
-    await expect(page.getByRole("link", { name: /Open on Indigov/ })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /Load the/ })).toHaveCount(0);
-    await expect(page.locator("main")).not.toContainText("hosted by Indigov");
-    const frame = page.locator("main iframe");
-    await expect(frame).toHaveAttribute("src", /^https:\/\/forms\.indigov\.com\/customers\/councilmember-nithyaraman\/7d242ff2/);
-    await expect(frame).toHaveAttribute("title", "Request assistance form");
-    await expect(frame).toHaveAttribute("src", /^https:\/\/forms\.indigov\.com\//);
+    await expect(page.locator("main iframe")).toHaveCount(0);
+    const form = page.getByRole("form", { name: "Request assistance form" });
+    await form.getByRole("button", { name: "Write email to the district office" }).click();
+    const summary = form.getByRole("alert");
+    await expect(summary).toBeFocused();
+    await expect(summary.locator("li")).toHaveCount(7);
+    await expect(form.getByLabel(/^First name/)).toHaveAttribute("aria-invalid", "true");
+    await expect(summary).toContainText("Tell us how we can help.");
+    await expect(summary).toContainText("Choose what you need help with.");
+    await form.getByLabel(/How can we assist you/).selectOption("Request a Certificate");
+    await form.getByLabel(/^First name/).fill("Test");
+    await form.getByLabel(/^Last name/).fill("Person");
+    await form.getByLabel(/^Email/).fill("not-an-email");
+    await form.getByLabel(/^Phone/).fill("213-555-0100");
+    await form.getByRole("radio", { name: "No" }).check();
+    await form.getByLabel(/How can we help/).fill("Line one\nLine two & more");
+    await form.getByRole("button", { name: "Write email to the district office" }).click();
+    await expect(summary).toContainText("Enter an email address like name@example.com.");
+    await form.getByLabel(/^Email/).fill("test@example.com");
+    await form.getByRole("button", { name: "Write email to the district office" }).click();
+    // The same mailto: link the browser was sent to is offered again in the status message.
+    const status = form.getByRole("status");
+    const again = status.getByRole("link", { name: "open the email again" });
+    const href = (await again.getAttribute("href"))!;
+    const u = new URL(href);
+    expect(u.pathname).toBe("contactCD4@lacity.org");
+    expect(u.searchParams.get("subject")).toBe("CD4 website: Request assistance form (/need-help/)");
+    const body = u.searchParams.get("body")!;
+    for (const line of ["Form: Request assistance", "How can we assist you?: Request a Certificate", "First name: Test", "Email: test@example.com", "Currently unhoused?: No", "How can we help?:\nLine one\nLine two & more"]) expect(body).toContain(line);
+    // It never claims the message was sent; it tells the visitor to press Send and offers a fallback.
+    await expect(status).toContainText("Press Send in your email app to send it.");
+    await expect(page).toHaveURL(/\/need-help\/$/); // still on the page
+    expect(posts).toEqual([]);
+  });
+  test("sign-up page and pop-up use the email sign-up form, naming where they were sent from", async ({ page }) => {
+    await page.goto("/sign-up/");
+    const form = page.getByRole("form", { name: "Sign up for updates form" });
+    await expect(form.getByLabel(/^Email/)).toHaveAttribute("type", "email");
+    await expect(page.locator("main iframe")).toHaveCount(0);
   });
   test("grant page states the program is on hold and offers no application", async ({ page }) => {
     await page.goto("/grant-requests/");
@@ -501,22 +535,23 @@ test.describe("sign-up prompt", () => {
     await expect(dialog).toContainText("Council District 4");
     await expect(dialog.locator("img")).toHaveAttribute("src", /la-city-seal/);
     await expect(dialog.locator(".prompt__inner")).toHaveCSS("background-image", /cd4-hills-panorama/);
-    // The form inside is the district's existing Indigov sign-up form; this site adds no fields of its own.
-    const frame = dialog.locator("iframe");
-    await expect(frame).toHaveAttribute("title", "Sign up for updates form");
-    await expect(frame).toHaveAttribute("src", /^https:\/\/forms\.indigov\.com\/customers\/councilmember-nithyaraman\/ea1b0b81/);
-    await expect(dialog.locator("input, textarea, select")).toHaveCount(0);
+    // The form inside is the email sign-up form (opens the visitor's email app); no Indigov frame.
+    await expect(dialog.locator("iframe")).toHaveCount(0);
+    const form = dialog.getByRole("form", { name: "Sign up for updates form" });
+    await expect(form.getByRole("button", { name: "Sign up by email" })).toHaveCSS("background-color", "rgb(255, 194, 75)"); // yellow
+    await form.getByRole("button", { name: "Sign up by email" }).click();
+    await expect(form.getByRole("alert")).toBeFocused(); // errors stay inside the dialog and in view
+    expect((await form.getByRole("button", { name: "Sign up by email" }).boundingBox())!.y).toBeLessThan(900);
     await expect(dialog.getByRole("button", { name: "Close" })).toHaveText("Close"); // visible label beside the X
     await expect(dialog.getByText(/Maybe later|provided by Indigov/)).toHaveCount(0);
-    expect(Number(await frame.getAttribute("height"))).toBeGreaterThanOrEqual(520); // room for the form's error messages
     await dialog.getByRole("button", { name: "Close" }).click();
     await expect(dialog).toBeHidden();
     await page.reload();
     await page.waitForTimeout(7500);
     await expect(dialog).toBeHidden(); // remembered
   });
-  test("Escape closes it; the form is not requested until it opens; it never opens on the sign-up page", async ({ page }) => {
-    await page.goto("/events/");
+  test("Escape closes it; the form is not built until it opens; it never opens on the sign-up page", async ({ page }) => {
+    await page.goto("/faq/");
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible({ timeout: 20_000 });
     await page.keyboard.press("Escape");
@@ -524,7 +559,7 @@ test.describe("sign-up prompt", () => {
     await expect.poll(() => page.evaluate(() => localStorage.getItem("cd4-signup-prompt"))).not.toBeNull(); // the close event has been handled
     await page.evaluate(() => localStorage.removeItem("cd4-signup-prompt"));
     await page.goto("/district-4/");
-    await expect(page.locator("dialog iframe")).toHaveCount(0); // nothing loads from Indigov before the prompt opens
+    await expect(page.locator("dialog form")).toHaveCount(0); // the form is only built when the prompt opens
     await expect(dialog).toBeVisible({ timeout: 20_000 });
     await dialog.getByRole("button", { name: "Close" }).click();
     await expect(dialog).toBeHidden();

@@ -14,6 +14,7 @@ export const forms: FormHandoff[] = [
   {
     slug: "need-help", title: "Request assistance",
     summary: "Ask the district office for help with a City service, or to follow up on a request that has stalled.",
+    // Dec 2026: on this site the form sends by email (components/EmailForm.tsx); the Indigov form is kept for reference.
     platform: "Indigov (forms.indigov.com)", liveMethod: "iframe in the WordPress page", embed: "iframe",
     formUrl: "https://forms.indigov.com/customers/councilmember-nithyaraman/7d242ff2-7f2b-4e88-ad76-b8867adbf11d",
     livePageUrl: "https://cd4.lacity.gov/need-help/",

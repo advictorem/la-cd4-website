@@ -5,6 +5,7 @@ Nothing below has been done on production. Items marked **City** need a named Ci
 ## Before any wider sharing of staging
 - [ ] Confirm Vercel Deployment Protection is on for the project (previews require sign-in).
 - [ ] Confirm `X-Robots-Tag: noindex` is present on the deployed URL. (The staging banner is switched off by `site.showStagingBanner`; Vercel Authentication was turned off for previews on Dec 9, 2026, so the staging URL is public.)
+- [ ] Forms now send by email from the visitor's email app to contactCD4@lacity.org (owner decision, Dec 14, 2026). Confirm the office monitors that inbox for these subjects, and decide whether sign-ups should still reach the Indigov mailing list.
 - [ ] Decide whether to bring back the News & Events section (`site.newsEventsEnabled`), and re-confirm the "Who Oversees Council District 4?" FAQ against the City Clerk before launch.
 
 ## Editorial (City)

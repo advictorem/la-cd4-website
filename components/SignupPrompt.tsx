@@ -5,12 +5,14 @@ import { usePathname } from "next/navigation";
 import { site } from "@/content/site";
 import { heroPhoto } from "@/content/images";
 import { Icon } from "./Icon";
+import { EmailForm } from "./EmailForm";
+import { emailForms } from "@/content/email-forms";
 
 export const PROMPT_KEY = "cd4-signup-prompt";
 
 /**
- * Sign-up prompt: a modal shown once, a few seconds into a visit, framing the existing Indigov sign-up form.
- * This site adds no form fields of its own and never sees what is typed.
+ * Sign-up prompt: a modal shown once, a few seconds into a visit, with the email sign-up form
+ * (content/email-forms.ts): it opens the visitor's email app; this site never receives what is typed.
  * - Native <dialog>, so focus is contained, Escape closes it, and focus returns to where the visitor was.
  * - Closing it in any way (the Close button, Escape, clicking outside) records the time in this
  *   browser; it is not shown again for site.signupPrompt.quietDays days.
@@ -66,7 +68,7 @@ export function SignupPrompt() {
         <h2 id="prompt-title">{cfg.heading}</h2>
         <p id="prompt-body">{cfg.body}</p>
         <div className="prompt__form">
-          {shown && <iframe title="Sign up for updates form" src={cfg.formUrl} height={cfg.formHeight} referrerPolicy="strict-origin-when-cross-origin" />}
+          {shown && <EmailForm form={emailForms.signup} compact fromPopup />}
         </div>
       </div>
     </dialog>

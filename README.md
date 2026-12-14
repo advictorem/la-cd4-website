@@ -83,3 +83,13 @@ See `docs/launch-checklist.md` for what must happen before any production use.
 | `newsEventsEnabled` | `false` | News hub, events, event pages, press releases and newsletters return 404; the News & Events menu, home Events section, site-map entries, search results and sitemap entries are removed. Community update pages stay. |
 | `showStagingBanner` | `false` | Yellow staging notice at the top of non-production builds. |
 
+## Forms that send by email (Dec 2026)
+
+Request assistance (`/need-help/`), Sign up for updates (`/sign-up/`) and the sign-up pop-up no longer frame Indigov. They are short forms on this site (fields in `content/email-forms.ts`, matching the Indigov forms they replace). Pressing the button opens the visitor's own email app with a message to **contactCD4@lacity.org** already written:
+
+- Subject names the form and page, e.g. `CD4 website: Request assistance form (/need-help/)` or `CD4 website: Sign up for updates form (sign-up pop-up on /faq/)`.
+- The body lists every answer and the page it came from.
+- Nothing is posted to this website or Vercel, and nothing is sent until the visitor presses Send. Visitors without a desktop email app may need the inbox address, which is shown next to the button.
+
+Scheduling requests (Google Forms) and street and traffic requests (MyLA311) still hand off to those services.
+
