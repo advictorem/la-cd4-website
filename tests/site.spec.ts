@@ -243,7 +243,7 @@ test.describe("forms keep their existing platforms", () => {
     await expect(status.getByRole("link", { name: "send it from your email app" })).toHaveAttribute("href", /^mailto:contactCD4@lacity\.org\?subject=CD4%20website%3A%20Sign%20up%20for%20updates%20form/);
   });
   test("without an email service key, the form opens the email app and does not claim it was sent", async ({ page }) => {
-    await page.route("**/api/forms", (r) => r.fulfill({ status: 503, contentType: "application/json", body: '{"ok":false,"reason":"not-configured"}' }));
+    await page.route("**/api/forms/", (r) => r.fulfill({ status: 503, contentType: "application/json", body: '{"ok":false,"reason":"not-configured"}' }));
     await page.goto("/sign-up/");
     const form = page.getByRole("form", { name: "Sign up for updates form" });
     await form.getByLabel(/^First name/).fill("Ana");
@@ -255,12 +255,12 @@ test.describe("forms keep their existing platforms", () => {
   test("the email route rejects bad input, and quietly drops bot submissions", async ({ request }) => {
     test.skip(!!process.env.BASE_URL, "uses the local stand-in for the email service");
     const before = (await (await request.get("http://127.0.0.1:3199/sent")).json()).length;
-    expect((await request.post("/api/forms", { data: { form: "nope", values: {} } })).status()).toBe(400);
-    expect((await request.post("/api/forms", { data: { form: "signup", values: {} } })).status()).toBe(422); // first name required
-    expect((await request.post("/api/forms", { data: { form: "signup", values: { firstName: "A", email: "bad" } } })).status()).toBe(422);
-    expect((await request.post("/api/forms", { data: { form: "signup", website: "spam.example", values: { firstName: "Bot" } } })).status()).toBe(200);
+    expect((await request.post("/api/forms/", { data: { form: "nope", values: {} } })).status()).toBe(400);
+    expect((await request.post("/api/forms/", { data: { form: "signup", values: {} } })).status()).toBe(422); // first name required
+    expect((await request.post("/api/forms/", { data: { form: "signup", values: { firstName: "A", email: "bad" } } })).status()).toBe(422);
+    expect((await request.post("/api/forms/", { data: { form: "signup", website: "spam.example", values: { firstName: "Bot" } } })).status()).toBe(200);
     const big = "x".repeat(25_000);
-    expect((await request.post("/api/forms", { data: { form: "signup", values: { firstName: big } } })).status()).toBe(413);
+    expect((await request.post("/api/forms/", { data: { form: "signup", values: { firstName: big } } })).status()).toBe(413);
     const after = (await (await request.get("http://127.0.0.1:3199/sent")).json()).slice(before);
     expect(after.filter((x: { text: string }) => /First name: (A|Bot)\n/.test(x.text))).toHaveLength(0); // nothing sent
   });

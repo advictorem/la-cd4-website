@@ -50,7 +50,7 @@ export function EmailForm({ form, compact, fromPopup }: { form: EmailFormConfig;
     setMailto(url);
     const values = Object.fromEntries(form.fields.map((f) => [f.name, String(data.get(f.name) ?? "").trim()]));
     setState("sending");
-    fetch("/api/forms", {
+    fetch("/api/forms/", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ form: form.id, page, values, website: String(data.get("website") ?? "") }),
