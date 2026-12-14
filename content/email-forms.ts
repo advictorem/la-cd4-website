@@ -63,9 +63,9 @@ export const emailForms: Record<"assistance" | "signup", EmailFormConfig> = {
     submitLabel: "Sign up",
     fields: [
       { name: "firstName", label: "First name", type: "text", required: true, autoComplete: "given-name", half: true },
-      // Owner request (Dec 14, 2026): only first name is required on the sign-up form.
+      // Owner requests (Dec 14, 2026): first name and email are required on the sign-up form (page and pop-up).
       { name: "lastName", label: "Last name", type: "text", autoComplete: "family-name", half: true },
-      { name: "email", label: "Email", type: "email", autoComplete: "email", half: true },
+      { name: "email", label: "Email", type: "email", required: true, autoComplete: "email", half: true },
       { name: "phone", label: "Phone", type: "tel", autoComplete: "tel", half: true },
     ],
   },
