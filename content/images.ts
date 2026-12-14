@@ -46,8 +46,7 @@ export const neighborhoodPhotos: Record<string, Photo> = {
 
 /** Small category photos for the Local Resources block on neighborhood pages (Wikimedia Commons; cropped to 16:9 and resized). */
 export const resourcePhotos: Record<"councils" | "civic" | "safety" | "parks", Photo> = {
-  councils: { src: "/images/resources/councils-v2.webp", alt: "", title: "FEMA - 35786 - Town hall meeting in Iowa", artist: "Patsy Lynch / FEMA", license: "Public domain",
-    source: "https://commons.wikimedia.org/wiki/File:FEMA_-_35786_-_Town_hall_meeting_in_Iowa.jpg" },
+  councils: { src: "/images/resources/councils-v3.webp", alt: "", title: "Community group meeting (stock photo)", ...SUPPLIED },
   civic: { src: "/images/resources/civic-v2.webp", alt: "", title: "Hollywood Post Office front view", artist: "Andrew Tilles", license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0", source: "https://commons.wikimedia.org/wiki/File:Hollywood_Post_Office_front_view.jpg" },
   safety: { src: "/images/resources/safety-v3.webp", alt: "", title: "Los Angeles police vehicle", ...SUPPLIED },
