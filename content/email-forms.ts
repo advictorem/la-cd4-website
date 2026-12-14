@@ -45,9 +45,10 @@ export const emailForms: Record<"assistance" | "signup", EmailFormConfig> = {
       { name: "topic", label: "How can we assist you?", type: "select", required: true, error: "Choose what you need help with.",
         options: ["Help with a City Agency Service Request", "Request a Certificate", "Leave a General Comment"] },
       { name: "firstName", label: "First name", type: "text", required: true, autoComplete: "given-name", half: true },
-      { name: "lastName", label: "Last name", type: "text", required: true, autoComplete: "family-name", half: true },
+      // Owner request (Dec 14, 2026): last name and phone are optional on every form.
+      { name: "lastName", label: "Last name", type: "text", autoComplete: "family-name", half: true },
       { name: "email", label: "Email", type: "email", required: true, autoComplete: "email", half: true },
-      { name: "phone", label: "Phone", type: "tel", required: true, autoComplete: "tel", half: true },
+      { name: "phone", label: "Phone", type: "tel", autoComplete: "tel", half: true },
       { name: "unhoused", label: "Currently unhoused?", type: "radio", required: true, options: ["No", "Yes"], error: "Choose No or Yes for “Currently unhoused?”" },
       { name: "address", label: "Street address of the issue or your home", type: "text", autoComplete: "street-address",
         hint: "Optional. Helps staff find the right City department." },

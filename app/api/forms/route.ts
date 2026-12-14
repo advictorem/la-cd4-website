@@ -10,8 +10,11 @@ import { site } from "@/content/site";
  *                   opening the visitor's email app.
  *   FORMS_TO        where submissions go. Defaults to contactCD4@lacity.org. On staging, set it to a
  *                   test inbox so trial entries never reach the office.
- *   FORMS_FROM      sender, e.g. "CD4 Website <forms@your-verified-domain>". Defaults to Resend's
- *                   onboarding sender, which can only deliver to the Resend account owner's own address.
+ *   FORMS_FROM      sender on a domain verified in Resend, e.g. "CD4 Website <forms@your-verified-domain>".
+ *                   Resend's test sender (onboarding@resend.dev) can only deliver to the Resend account
+ *                   owner's own address, so without FORMS_FROM the route sends only when FORMS_TO is set
+ *                   (to that address); otherwise it answers 503 and the form uses the email-app fallback
+ *                   instead of failing.
  *
  * Nothing is stored or logged: the answers go straight into the email. The visitor's address, when
  * given, is the Reply-To so staff can answer directly.
@@ -39,6 +42,8 @@ const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", 
 export async function POST(req: Request) {
   const key = process.env.RESEND_API_KEY;
   if (!key) return NextResponse.json({ ok: false, reason: "not-configured" }, { status: 503 });
+  // No verified sending domain yet: Resend would refuse to deliver to contactCD4@lacity.org.
+  if (!process.env.FORMS_FROM && !process.env.FORMS_TO) return NextResponse.json({ ok: false, reason: "not-configured" }, { status: 503 });
 
   let input: Record<string, unknown>;
   try {

@@ -203,7 +203,8 @@ test.describe("forms keep their existing platforms", () => {
     await send.click();
     const summary = form.getByRole("alert");
     await expect(summary).toBeFocused();
-    await expect(summary.locator("li")).toHaveCount(7);
+    await expect(summary.locator("li")).toHaveCount(5); // topic, first name, email, unhoused, message
+    for (const f of [/^Last name/, /^Phone/]) await expect(form.getByLabel(f)).not.toHaveAttribute("required", ""); // optional on every form
     await expect(summary).toContainText("Tell us how we can help.");
     await expect(summary).toContainText("Choose what you need help with.");
     await expect(form.getByLabel(/^First name/)).toHaveAttribute("aria-invalid", "true");
