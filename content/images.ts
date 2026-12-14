@@ -4,7 +4,9 @@
  * rights are not yet confirmed. The Hollywood photo is from Wikimedia Commons (CC0). All are cropped to 16:10
  * and resized. /photo-credits/ lists every photo.
  */
-export interface Photo { src: string; alt: string; title: string; artist: string; license: string; licenseUrl?: string; source?: string }
+export interface Photo { src: string; alt: string; title: string; artist: string; license: string; licenseUrl?: string; source?: string;
+  /** Licensed by the owner and left off the Photo credits page at their request. */
+  hideCredit?: boolean }
 
 export const heroPhoto: Photo = {
   src: "/images/cd4-hills-panorama.webp",
@@ -46,7 +48,8 @@ export const neighborhoodPhotos: Record<string, Photo> = {
 
 /** Small category photos for the Local Resources block on neighborhood pages (Wikimedia Commons; cropped to 16:9 and resized). */
 export const resourcePhotos: Record<"councils" | "civic" | "safety" | "parks", Photo> = {
-  councils: { src: "/images/resources/councils-v3.webp", alt: "", title: "Community group meeting (stock photo)", ...SUPPLIED },
+  // Stock photo licensed by the project owner (confirmed Dec 14, 2026); no credit shown, at their request.
+  councils: { src: "/images/resources/councils-v3.webp", alt: "", title: "Community group meeting (stock photo)", artist: "Licensed stock photo", license: "Licensed by the project owner", hideCredit: true },
   civic: { src: "/images/resources/civic-v2.webp", alt: "", title: "Hollywood Post Office front view", artist: "Andrew Tilles", license: "CC BY-SA 4.0",
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0", source: "https://commons.wikimedia.org/wiki/File:Hollywood_Post_Office_front_view.jpg" },
   safety: { src: "/images/resources/safety-v3.webp", alt: "", title: "Los Angeles police vehicle", ...SUPPLIED },

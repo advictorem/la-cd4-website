@@ -386,6 +386,7 @@ test.describe("home page sections", () => {
     await expect(page.locator('footer a[href="/photo-credits/"]')).toHaveCount(0); // hidden from the footer, page kept
     await page.goto("/photo-credits/");
     await expect(page.locator("main")).toContainText("Supplied by the project owner");
+    await expect(page.locator("main")).not.toContainText("Community group meeting"); // licensed by the owner; no credit at their request
     await expect(page.locator("main")).toContainText("CC0");
     await page.goto("/");
     const a11y = page.getByRole("button", { name: /Accessibility/ }); // icon only: no pill, name kept for assistive tech

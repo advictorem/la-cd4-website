@@ -27,7 +27,7 @@ export default function PhotoCredits() {
               </li>
             ) : null;
           })}
-          {Object.entries(resourcePhotos).map(([k, p]) => (
+          {Object.entries(resourcePhotos).filter(([, p]) => !p.hideCredit).map(([k, p]) => (
             <li key={k}>
               <span className="muted">Neighborhood pages: {{ councils: "councils and community groups", civic: "libraries, markets and post offices", safety: "police and fire stations", parks: "parks and recreation" }[k]}</span>
               <span>
