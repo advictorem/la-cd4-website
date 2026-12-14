@@ -1,7 +1,7 @@
 {
-  "checkedAt": "2026-11-18T02:08:07.495Z",
-  "total": 202,
-  "ok": 192,
+  "checkedAt": "2026-12-14T16:12:13.893Z",
+  "total": 146,
+  "ok": 133,
   "blocked": [
     {
       "url": "https://www.ladottransit.com/",
@@ -9,13 +9,18 @@
       "status": 403
     },
     {
-      "url": "https://recovery.lacounty.gov/debris-removal",
-      "from": "/city-service/emergency-services/",
+      "url": "https://www.lapl.org/branches/",
+      "from": "/city-service/for-residents/",
       "status": 403
     },
     {
-      "url": "https://dmh.lacounty.gov/",
-      "from": "/initiative/homelessness/",
+      "url": "https://www.lapl.org/branches",
+      "from": "/initiative/parks/",
+      "status": 403
+    },
+    {
+      "url": "https://www.lapl.org/",
+      "from": "/initiative/parks/",
       "status": 403
     },
     {
@@ -24,12 +29,17 @@
       "status": 403
     },
     {
-      "url": "https://www.nilc.org/resources/know-your-rights-card/",
-      "from": "/immigrant-rights-resources/",
+      "url": "https://www.lapl.org/branches/west-valley",
+      "from": "/neighborhood/reseda/",
       "status": 403
     },
     {
-      "url": "https://oia.lacounty.gov/",
+      "url": "https://www.lapl.org/branches/studio-city",
+      "from": "/neighborhood/studio-city-cahuenga-pass/",
+      "status": 403
+    },
+    {
+      "url": "https://www.nilc.org/resources/know-your-rights-card/",
       "from": "/immigrant-rights-resources/",
       "status": 403
     },
@@ -39,20 +49,26 @@
       "status": 403
     },
     {
-      "url": "https://recovery.lacounty.gov/",
-      "from": "/wildfire-recovery-resources/",
+      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-166122",
+      "from": "/hollywood-hills-tourism/",
       "status": 403
     },
     {
       "url": "https://www.disasterassistance.gov/",
       "from": "/wildfire-recovery-resources/",
       "status": 403
-    },
-    {
-      "url": "https://codelibrary.amlegal.com/codes/los_angeles/latest/lamc/0-0-0-166122",
-      "from": "/hollywood-hills-tourism/",
-      "status": 403
     }
   ],
-  "broken": []
+  "broken": [
+    {
+      "url": "https://empowerla.org/",
+      "from": "/initiative/governance-reform/",
+      "status": 0
+    },
+    {
+      "url": "http://www.studiocitychamber.com/",
+      "from": "/neighborhood/studio-city-cahuenga-pass/",
+      "status": 0
+    }
+  ]
 }

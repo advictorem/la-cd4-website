@@ -58,7 +58,7 @@ export const topics: Topic[] = [
       { label: "Council File Management System", href: "https://cityclerk.lacity.org/lacityclerkconnect/", agency: "City Clerk", description: "Search motions, reports, and votes by keyword or Council file number." },
       { label: "Los Angeles City Ethics Commission", href: "https://ethics.lacity.gov/", agency: "Ethics Commission", description: "Campaign finance, lobbying, and governmental ethics information and complaints." },
       { label: "Office of the City Controller", href: "https://controller.lacity.gov/", agency: "City Controller", description: "Audits, City spending data, and open-data dashboards." },
-      { label: "Neighborhood Councils (EmpowerLA)", href: "https://empowerla.org/", agency: "Department of Neighborhood Empowerment", description: "Find your Neighborhood Council and its meeting schedule." },
+      { label: "Neighborhood Councils (EmpowerLA)", href: "https://neighborhoodempowerment.lacity.gov/", agency: "Department of Neighborhood Empowerment", description: "Find your Neighborhood Council and its meeting schedule." },
       { label: "Find your representatives", href: "https://neighborhoodinfo.lacity.gov/", agency: "City of Los Angeles", description: "Look up the Council District and other officials for any address." },
     ],
     steps: [
