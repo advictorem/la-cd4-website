@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { primaryNav } from "@/content/navigation";
+import { site } from "@/content/site";
 import { Icon } from "./Icon";
 import { SmartLink } from "./SmartLink";
 import { SiteSearch } from "./SiteSearch";
@@ -84,6 +85,11 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="container">
         <div className="masthead">
+          {site.headerLogo ? (
+            <Link href="/" className="wordmark wordmark--logo">
+              <Image src={site.headerLogo.src} alt={`${site.headerLogo.alt} — home`} width={site.headerLogo.width} height={site.headerLogo.height} priority unoptimized />
+            </Link>
+          ) : (
           <Link href="/" className="wordmark">
             <Image src="/brand/la-city-seal-320.png" alt="" width={160} height={160} className="wordmark__seal" priority />
             <span className="wordmark__rule" aria-hidden="true" />
@@ -93,6 +99,7 @@ export function SiteHeader() {
             </span>
             <span className="visually-hidden"> — home</span>
           </Link>
+          )}
           <div className="masthead__tools">
             <WeatherWidget />
             <LanguageMenu />

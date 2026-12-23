@@ -19,6 +19,17 @@ export const site = {
   liveOrigin: "https://cd4.lacity.gov",
   lastContentReview: "2026-11-17",
 
+  /**
+   * Header logo during the office transition (client request, Dec 23, 2026): replaces the seal and
+   * "Council District 4 / City of Los Angeles" wordmark. Set to null to bring the wordmark back.
+   */
+  headerLogo: {
+    src: "/brand/cd4-caretaker-logo.jpg",
+    alt: "Los Angeles Councilwoman Traci Park, 4th District Caretaker",
+    width: 512,
+    height: 149,
+  } as { src: string; alt: string; width: number; height: number } | null,
+
   /** Staging notice bar at the top of non-production builds. Off at the owner's request (Dec 2026). */
   showStagingBanner: false,
 
@@ -74,6 +85,8 @@ export const site = {
     phone: "213-473-7004",
     phoneHref: "tel:+12134737004",
     email: "contactCD4@lacity.org",
+    /** Caretaker office inbox, shown in the footer during the transition (client request, Dec 23, 2026). */
+    caretakerEmail: "cd4caretaker@lacity.org",
     offices: [
       { name: "City Hall Office", lines: ["200 N Spring St., Suite 415", "Los Angeles, CA 90012"] },
     ],

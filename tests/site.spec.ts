@@ -760,12 +760,16 @@ test.describe("December 2026 changes", () => {
     await page.goto("/search/?q=hike");
     await expect(page.locator(".results a[href^='/event/']")).toHaveCount(0);
   });
-  test("header and footer show only the City seal; Valley Office gone; small legal line; no staging banner", async ({ page }) => {
+  test("header shows the caretaker logo, footer the City seal; Valley Office gone; small legal line; no staging banner", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
-    const seal = page.locator(".wordmark img");
-    await expect(seal).toHaveAttribute("src", /la-city-seal-320\.png/);
-    expect((await seal.boundingBox())!.height).toBeGreaterThanOrEqual(76);
+    const logo = page.locator(".wordmark img");
+    await expect(logo).toHaveAttribute("src", /cd4-caretaker-logo\.jpg/);
+    await expect(page.getByRole("link", { name: /Traci Park, 4th District Caretaker — home/ })).toBeVisible();
+    const box = (await logo.boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(76);
+    expect(box.width / box.height).toBeGreaterThan(3); // not squashed into the old square seal box
+    await expect(page.locator(".site-footer").getByRole("link", { name: "cd4caretaker@lacity.org" })).toHaveAttribute("href", "mailto:cd4caretaker@lacity.org");
     await expect(page.locator('img[src*="la-city-logo"]')).toHaveCount(0);
     await expect(page.locator(".site-footer__id img")).toHaveAttribute("alt", "Seal of the City of Los Angeles");
     await expect(page.locator("body")).not.toContainText(/Valley Office|13103 Ventura/);

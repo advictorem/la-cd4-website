@@ -33,6 +33,7 @@ export function Footer() {
             <ul role="list">
               <li><a href={c.phoneHref}>{c.phone}</a></li>
               <li><a href={`mailto:${c.email}`}>{c.email}</a></li>
+              {c.caretakerEmail && <li><a href={`mailto:${c.caretakerEmail}`}>{c.caretakerEmail}</a></li>}
               {c.offices.map((o) => (
                 <li key={o.name}><address><strong>{o.name}</strong><br />{o.lines.join(", ")}</address></li>
               ))}
