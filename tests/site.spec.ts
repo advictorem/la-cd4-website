@@ -200,6 +200,7 @@ test.describe("forms keep their existing platforms", () => {
     await expect(page.locator("main iframe")).toHaveCount(0);
     const form = page.getByRole("form", { name: "Request assistance form" });
     const send = form.getByRole("button", { name: "Send to the district office" });
+    await expect(form).toContainText("at contactCD4@lacity.org."); // only sign-ups go to the caretaker inbox
     await send.click();
     const summary = form.getByRole("alert");
     await expect(summary).toBeFocused();
@@ -226,7 +227,7 @@ test.describe("forms keep their existing platforms", () => {
     expect(sent).toHaveLength(1);
     const m = sent[0];
     expect(m.auth).toBe("Bearer test-key");
-    expect(m.to).toEqual(["test-inbox@example.com"]); // FORMS_TO; contactCD4@lacity.org when unset
+    expect(m.to).toEqual(["test-inbox@example.com"]); // FORMS_TO; the form's own inbox when unset
     expect(m.subject).toBe("CD4 website: Request assistance form (/need-help/)");
     expect(m.reply_to).toBe("test@example.com");
     for (const line of ["Form: Request assistance", "How can we assist you?: Request a Certificate", "First name: Test", "Currently unhoused?: No"]) expect(m.text).toContain(line);
@@ -242,7 +243,7 @@ test.describe("forms keep their existing platforms", () => {
     const status = form.getByRole("status");
     await expect(status).toContainText("Your message could not be sent just now.");
     await expect(status).not.toContainText("was sent");
-    await expect(status.getByRole("link", { name: "send it from your email app" })).toHaveAttribute("href", /^mailto:contactCD4@lacity\.org\?subject=CD4%20website%3A%20Sign%20up%20for%20updates%20form/);
+    await expect(status.getByRole("link", { name: "send it from your email app" })).toHaveAttribute("href", /^mailto:cd4caretaker@lacity\.org\?subject=CD4%20website%3A%20Sign%20up%20for%20updates%20form/);
   });
   test("without an email service key, the form opens the email app and does not claim it was sent", async ({ page }) => {
     await page.route("**/api/forms/", (r) => r.fulfill({ status: 503, contentType: "application/json", body: '{"ok":false,"reason":"not-configured"}' }));
@@ -584,8 +585,8 @@ test.describe("sign-up prompt", () => {
     await expect(dialog).toBeVisible({ timeout: 4000 });
     await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Be the first to know");
     await expect(dialog).toContainText("what’s happening in your neighborhood");
-    await expect(dialog).toContainText("Council District 4");
-    await expect(dialog.locator("img")).toHaveAttribute("src", /la-city-seal/);
+    await expect(dialog.getByRole("img", { name: /Traci Park, 4th District Caretaker/ })).toHaveAttribute("src", /cd4-caretaker-logo\.jpg/);
+    await expect(dialog).toContainText("Your message goes to the district office at cd4caretaker@lacity.org."); // sign-ups only
     await expect(dialog.locator(".prompt__inner")).toHaveCSS("background-image", /cd4-hills-panorama/);
     // The form inside is the email sign-up form (opens the visitor's email app); no Indigov frame.
     await expect(dialog.locator("iframe")).toHaveCount(0);

@@ -95,7 +95,7 @@ Request assistance (`/need-help/`), Sign up for updates (`/sign-up/`) and the si
 | Variable (Vercel → Settings → Environment Variables) | Purpose |
 |---|---|
 | `RESEND_API_KEY` | Secret key from Resend. Required to send. |
-| `FORMS_TO` | Recipient. Defaults to `contactCD4@lacity.org`. Set it to a test inbox for Preview (staging) so trial entries never reach the office. |
-| `FORMS_FROM` | Sender, e.g. `CD4 Website <forms@your-verified-domain>`. Defaults to Resend's `onboarding@resend.dev`, which only delivers to the Resend account owner's own email; sending to contactCD4@lacity.org needs a domain verified in Resend. |
+| `FORMS_TO` | Overrides the recipient of **every** form. Leave it unset in Production: each form then goes to its own `inbox` in `content/email-forms.ts` (assistance to `contactCD4@lacity.org`; sign-ups to `cd4caretaker@lacity.org` during the transition). Set it to a test inbox for Preview (staging) so trial entries never reach the office. |
+| `FORMS_FROM` | Sender, e.g. `CD4 Website <forms@your-verified-domain>`. Defaults to Resend's `onboarding@resend.dev`, which only delivers to the Resend account owner's own email; sending to the lacity.org inboxes needs a domain verified in Resend. |
 
 Tests use a local stand-in for Resend (`tests/mock-resend.mjs`), so they never send real email. Scheduling requests (Google Forms) and street and traffic requests (MyLA311) still hand off to those services.

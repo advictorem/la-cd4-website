@@ -1,7 +1,7 @@
 "use client";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { usePathname } from "next/navigation";
-import { emailSubject, formInbox, type EmailFormConfig } from "@/content/email-forms";
+import { emailSubject, type EmailFormConfig } from "@/content/email-forms";
 import { site } from "@/content/site";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -46,7 +46,7 @@ export function EmailForm({ form, compact, fromPopup }: { form: EmailFormConfig;
       return f.type === "textarea" ? `${f.label}:\n${v || "—"}` : `${f.label}: ${v || "—"}`;
     });
     const body = [`Form: ${form.title}`, `Sent from: ${site.url}${fromPopup ? pathname : form.page}${fromPopup ? " (sign-up pop-up)" : ""}`, "", ...lines].join("\n");
-    const url = `mailto:${formInbox}?subject=${encodeURIComponent(emailSubject(form, page))}&body=${encodeURIComponent(body)}`;
+    const url = `mailto:${form.inbox}?subject=${encodeURIComponent(emailSubject(form, page))}&body=${encodeURIComponent(body)}`;
     setMailto(url);
     const values = Object.fromEntries(form.fields.map((f) => [f.name, String(data.get(f.name) ?? "").trim()]));
     setState("sending");
@@ -119,15 +119,15 @@ export function EmailForm({ form, compact, fromPopup }: { form: EmailFormConfig;
       </div>
       <div className="mailform__actions">
         <button type="submit" className="btn mailform__submit" disabled={state === "sending"}>{state === "sending" ? "Sending…" : form.submitLabel}</button>
-        <p className="mailform__note">Your message goes to the district office at {formInbox}.</p>
+        <p className="mailform__note">Your message goes to the district office at {form.inbox}.</p>
       </div>
       <div className="mailform__status" role="status" aria-live="polite">
         {state === "sent" && <p className="mailform__ok"><strong>Thank you. Your message was sent to the district office.</strong>{form.id === "signup" ? " You’ll be added to the email list." : " Staff will reply to the contact details you gave."}</p>}
         {state === "fallback" && mailto && (
-          <p>Your email app should now be open with your message ready. <strong>Press Send in your email app to send it.</strong> If nothing opened, <a href={mailto}>open the email again</a> or write to <a href={`mailto:${formInbox}`}>{formInbox}</a>.</p>
+          <p>Your email app should now be open with your message ready. <strong>Press Send in your email app to send it.</strong> If nothing opened, <a href={mailto}>open the email again</a> or write to <a href={`mailto:${form.inbox}`}>{form.inbox}</a>.</p>
         )}
         {state === "failed" && mailto && (
-          <p><strong>Your message could not be sent just now.</strong> Please try again in a few minutes, or <a href={mailto}>send it from your email app</a> to {formInbox}.</p>
+          <p><strong>Your message could not be sent just now.</strong> Please try again in a few minutes, or <a href={mailto}>send it from your email app</a> to {form.inbox}.</p>
         )}
       </div>
     </form>

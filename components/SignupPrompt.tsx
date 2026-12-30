@@ -61,10 +61,16 @@ export function SignupPrompt() {
         <button type="button" className="prompt__close" onClick={() => ref.current?.close()}>
           <span>Close</span><Icon name="close" size={20} />
         </button>
+        {site.headerLogo ? (
+          <p className="prompt__logo">
+            <Image src={site.headerLogo.src} alt={site.headerLogo.alt} width={site.headerLogo.width} height={site.headerLogo.height} unoptimized />
+          </p>
+        ) : (
         <p className="prompt__brand">
           <Image src="/brand/la-city-seal.svg" alt="" width={56} height={56} unoptimized />
           <span><span className="prompt__name">Council District 4</span><span className="prompt__sub">City of Los Angeles</span></span>
         </p>
+        )}
         <h2 id="prompt-title">{cfg.heading}</h2>
         <p id="prompt-body">{cfg.body}</p>
         <div className="prompt__form">

@@ -20,7 +20,7 @@ export const site = {
   lastContentReview: "2026-11-17",
 
   /**
-   * Header logo during the office transition (client request, Dec 23, 2026): replaces the seal and
+   * Header and sign-up pop-up logo during the office transition (client requests, Dec 23 and 30, 2026): replaces the seal and
    * "Council District 4 / City of Los Angeles" wordmark. Set to null to bring the wordmark back.
    */
   headerLogo: {

@@ -41,7 +41,7 @@ Items marked **City** needed a named City approver; that approval is now recorde
 
 ## Forms
 - [x] Indigov forms (assistance, sign-up) keep their existing URLs — approved as-is.
-- [x] Submissions route to contactCD4@lacity.org via Resend (`FORMS_TO` in Vercel) — confirm the office monitors that inbox.
+- [x] Assistance requests route to contactCD4@lacity.org and sign-ups to cd4caretaker@lacity.org (transition, Dec 30, 2026) via Resend. `FORMS_TO` in Vercel overrides both, so leave it unset in Production — confirm the office monitors both inboxes.
 - [ ] Vendor accessibility conformance reports for Indigov and Google Forms — not obtained. Launching without them was the City's call as part of the 2026-12-14 approval, not a resolved item; revisit if a complaint or audit raises it.
 - [ ] One supervised end-to-end submission per form, by City staff, on the real production domain — do this once DNS has cut over (see Technical), as a final smoke test rather than a launch blocker.
 

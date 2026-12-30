@@ -30,10 +30,14 @@ export interface EmailFormConfig {
   /** Page the form lives on, also named in the subject and body. */
   page: string;
   submitLabel: string;
+  /** District inbox this form is sent to. */
+  inbox: string;
   fields: EmailField[];
 }
 
-export const formInbox = "contactCD4@lacity.org";
+const formInbox = "contactCD4@lacity.org";
+/** Sign-ups (page and pop-up) go to the caretaker office during the transition (client request, Dec 30, 2026). Set back to formInbox afterwards. */
+const signupInbox = "cd4caretaker@lacity.org";
 
 export const emailForms: Record<"assistance" | "signup", EmailFormConfig> = {
   assistance: {
@@ -41,6 +45,7 @@ export const emailForms: Record<"assistance" | "signup", EmailFormConfig> = {
     title: "Request assistance",
     page: "/need-help/",
     submitLabel: "Send to the district office",
+    inbox: formInbox,
     fields: [
       { name: "topic", label: "How can we assist you?", type: "select", required: true, error: "Choose what you need help with.",
         options: ["Help with a City Agency Service Request", "Request a Certificate", "Leave a General Comment"] },
@@ -62,6 +67,7 @@ export const emailForms: Record<"assistance" | "signup", EmailFormConfig> = {
     title: "Sign up for updates",
     page: "/sign-up/",
     submitLabel: "Sign up",
+    inbox: signupInbox,
     fields: [
       { name: "firstName", label: "First name", type: "text", required: true, autoComplete: "given-name", half: true },
       // Owner requests (Dec 14, 2026): first name and email are required on the sign-up form (page and pop-up).

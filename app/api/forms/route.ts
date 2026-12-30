@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { emailForms, emailSubject, formInbox } from "@/content/email-forms";
+import { emailForms, emailSubject } from "@/content/email-forms";
 import { site } from "@/content/site";
 
 /**
@@ -8,8 +8,9 @@ import { site } from "@/content/site";
  * Settings (Vercel → Project → Settings → Environment Variables; never in code):
  *   RESEND_API_KEY  required to send. Without it this route answers 503 and the form falls back to
  *                   opening the visitor's email app.
- *   FORMS_TO        where submissions go. Defaults to contactCD4@lacity.org. On staging, set it to a
- *                   test inbox so trial entries never reach the office.
+ *   FORMS_TO        overrides the recipient of every form. Leave it unset in production so each form
+ *                   goes to its own inbox (content/email-forms.ts). On staging, set it to a test inbox
+ *                   so trial entries never reach the office.
  *   FORMS_FROM      sender on a domain verified in Resend, e.g. "CD4 Website <forms@your-verified-domain>".
  *                   Resend's test sender (onboarding@resend.dev) can only deliver to the Resend account
  *                   owner's own address, so without FORMS_FROM the route sends only when FORMS_TO is set
@@ -42,7 +43,7 @@ const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", 
 export async function POST(req: Request) {
   const key = process.env.RESEND_API_KEY;
   if (!key) return NextResponse.json({ ok: false, reason: "not-configured" }, { status: 503 });
-  // No verified sending domain yet: Resend would refuse to deliver to contactCD4@lacity.org.
+  // No verified sending domain yet: Resend would refuse to deliver to the lacity.org inboxes.
   if (!process.env.FORMS_FROM && !process.env.FORMS_TO) return NextResponse.json({ ok: false, reason: "not-configured" }, { status: 503 });
 
   let input: Record<string, unknown>;
@@ -89,7 +90,7 @@ export async function POST(req: Request) {
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: process.env.FORMS_FROM || "CD4 Website <onboarding@resend.dev>",
-        to: [process.env.FORMS_TO || formInbox],
+        to: [process.env.FORMS_TO || form.inbox],
         subject,
         text,
         html,

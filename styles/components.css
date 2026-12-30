@@ -43,6 +43,9 @@ html[data-citynav="loaded"] #citybar-fallback { display: none; }
 .prompt__close:hover { background: rgb(255 255 255 / 0.38); }
 .prompt__brand { display: grid; justify-items: center; gap: var(--s1); margin-top: var(--s4); }
 .prompt__brand img { width: 44px; height: 44px; border-radius: 50%; background: #fff; }
+/* Transition logo (site.headerLogo): dark lettering on white, so it sits on a white plate, below the Close button. */
+.prompt__logo { margin-top: 3.25rem; padding: var(--s2) var(--s3); border-radius: 0.75rem; background: #fff; }
+.prompt__logo img { display: block; width: 17rem; max-width: 100%; height: auto; }
 .prompt__name { display: block; font-family: var(--font-serif); font-weight: 600; font-size: 1.375rem; line-height: 1.15; }
 .prompt__sub { display: block; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 2px; }
 .prompt h2 { margin-top: var(--s4); color: #fff; font-size: clamp(1.625rem, 1.2rem + 2vw, 2.125rem); }
