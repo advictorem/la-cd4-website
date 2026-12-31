@@ -57,7 +57,7 @@ export function SignupPrompt() {
   return (
     <dialog ref={ref} className="prompt on-dark" aria-labelledby="prompt-title" aria-describedby="prompt-body" onClose={remember}
       onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
-      <div className="prompt__inner" style={{ backgroundImage: `linear-gradient(180deg, rgb(4 24 74 / 0.55) 0%, rgb(4 24 74 / 0.86) 48%, rgb(4 24 74 / 0.97) 100%), url(${heroPhoto.src})` }}>
+      <div className="prompt__inner" style={{ backgroundImage: `linear-gradient(180deg, rgb(16 54 66 / 0.55) 0%, rgb(16 54 66 / 0.86) 48%, rgb(16 54 66 / 0.97) 100%), url(${heroPhoto.src})` }}>
         <button type="button" className="prompt__close" onClick={() => ref.current?.close()}>
           <span>Close</span><Icon name="close" size={20} />
         </button>

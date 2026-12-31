@@ -772,6 +772,11 @@ test("brand palette: navy headlines, nav and footer; teal buttons, links and act
   const footer = page.locator(".site-footer");
   await expect(footer).toHaveCSS("background-color", navy);
   await expect(footer.locator(".site-footer__top a").first()).toHaveCSS("color", white);
+  // Photo headers and the pop-up use the navy overlay too, not the old blue.
+  await page.goto("/neighborhood/reseda/");
+  const overlay = await page.locator(".page-header--photo").evaluate((e) => getComputedStyle(e).backgroundImage);
+  expect(overlay).toContain("rgba(16, 54, 66");
+  expect(overlay).not.toContain("rgba(4, 24, 74");
   await page.goto("/scheduling-requests/");
   const notice = page.locator(".notice").first();
   if (await notice.count()) { await expect(notice).toHaveCSS("border-left-color", gold); await expect(notice).toHaveCSS("color", navy); }
