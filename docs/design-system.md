@@ -144,3 +144,17 @@ Use of each mark needs City approval (see the launch checklist).
 | Featured image | 16:9 at the top of the page. Taken from the header image of the event's listing on the current CD4 site (`content/data/event-extras.json`). Listings that only had a plain color strip, or only a flyer carrying an officeholder's name, use the home page photo instead. Decorative (`alt=""`); all facts are in the card. |
 | Facts card | One bordered container: Date, Time, Location in three cells with divider lines (stacked rows on phones). Date is abbreviated ("Thu, Nov 12, 2026"); the time cell drops the repeated date. Missing values read "To be announced". |
 | RSVP | Upcoming events: "RSVP" button to the organizer's registration link, or to the original listing when none was captured. Past events: a disabled "RSVP closed" button, so nobody is sent to an expired sign-up form. |
+
+## Brand palette (client, Dec 31, 2026)
+
+| Color | Hex | Token | Used for |
+|---|---|---|---|
+| Deep Navy | `#103642` | `--city-navy` | Headlines, navigation text, hero overlay, page headers, footer |
+| Civic Teal | `#007A99` | `--blue-700` | Primary buttons, links, active navigation. Hover and links on light-teal fills use `--blue-600` (`#005F78`) to keep 4.5:1 |
+| Golden Yellow | `#EAAA00` | `--city-gold` | Accents only: hero sub-line, footer rule and headings, notice borders, sign-up button (navy text). Never text on white (2.1:1) |
+
+- The City toolbar at the top keeps its own blue (`#0f2940`).
+- Cards are white; hovers and filled cards are light teal (`--blue-100`). Every topic family except red maps to the brand teal (see `styles/tokens.css`); the old per-topic colors are kept as tokens.
+- Notices use a gold border on a pale gold fill with navy text. Emergency (red) notices stay red.
+- MyLA311 blue and the City Clerk purple are those agencies' own colors and are unchanged.
+- The footer logo is the stacked artwork with its navy and teal fills set to white (`cd4-caretaker-logo-stacked-white.svg`), matching the client's white horizontal version.

@@ -592,7 +592,7 @@ test.describe("sign-up prompt", () => {
     // The form inside is the email sign-up form (opens the visitor's email app); no Indigov frame.
     await expect(dialog.locator("iframe")).toHaveCount(0);
     const form = dialog.getByRole("form", { name: "Sign up for updates form" });
-    await expect(form.getByRole("button", { name: "Sign up" })).toHaveCSS("background-color", "rgb(255, 194, 75)"); // yellow
+    await expect(form.getByRole("button", { name: "Sign up" })).toHaveCSS("background-color", "rgb(234, 170, 0)"); // yellow
     await form.getByRole("button", { name: "Sign up" }).click();
     await expect(form.getByRole("alert")).toBeFocused(); // errors stay inside the dialog and in view
     await expect(form.getByRole("alert").locator("li")).toHaveText(["Enter your first name.", "Enter your email."]);
@@ -749,6 +749,36 @@ test.describe("event pages", () => {
   });
 });
 
+test("brand palette: navy headlines, nav and footer; teal buttons, links and active states; gold accents; City bar unchanged", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  const navy = "rgb(16, 54, 66)", teal = "rgb(0, 122, 153)", gold = "rgb(234, 170, 0)", white = "rgb(255, 255, 255)";
+  await expect(page.locator("#citybar-fallback")).toHaveCSS("background-color", "rgb(15, 41, 64)"); // top City bar stays its own blue
+  await expect(page.locator(".site-header")).toHaveCSS("background-color", white);
+  await expect(page.locator(".site-nav__btn").first()).toHaveCSS("color", navy);
+  await page.locator(".site-nav__btn").first().click();
+  await expect(page.locator(".site-nav__btn").first()).toHaveCSS("color", teal); // active state
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".hero--photo")).toHaveCSS("background-color", navy);
+  await expect(page.locator(".hero h1")).toHaveCSS("color", white);
+  await expect(page.locator(".hero__post")).toHaveCSS("color", gold);
+  const primary = page.locator(".hero .btn:not(.btn--secondary)").first();
+  await expect(primary).toHaveCSS("background-color", teal);
+  await expect(primary).toHaveCSS("color", white);
+  await expect(page.locator("h2.section-title").first()).toHaveCSS("color", navy);
+  await expect(page.locator(".quick__item").first()).toHaveCSS("background-color", white);
+  await page.locator(".quick__item").first().hover();
+  await expect(page.locator(".quick__item").first()).toHaveCSS("background-color", "rgb(223, 240, 244)"); // light teal
+  const footer = page.locator(".site-footer");
+  await expect(footer).toHaveCSS("background-color", navy);
+  await expect(footer.locator(".site-footer__top a").first()).toHaveCSS("color", white);
+  await page.goto("/scheduling-requests/");
+  const notice = page.locator(".notice").first();
+  if (await notice.count()) { await expect(notice).toHaveCSS("border-left-color", gold); await expect(notice).toHaveCSS("color", navy); }
+  await page.goto("/city-service/emergency-services/");
+  if (await page.locator('.notice[data-color="red"]').count()) await expect(page.locator('.notice[data-color="red"]').first()).not.toHaveCSS("border-left-color", gold);
+});
+
 test.describe("December 2026 changes", () => {
   test("News & Events pages are switched off and nothing links to them", async ({ page, request }) => {
     for (const r of hiddenRoutes) expect((await request.get(r)).status(), r).toBe(404);
@@ -777,7 +807,7 @@ test.describe("December 2026 changes", () => {
     const edge = (await page.locator(".site-nav__btn").first().boundingBox())!.x;
     expect(Math.abs(box.x - edge)).toBeLessThan(24); // left edge lines up with the navigation
     const foot = page.locator(".site-footer__id img");
-    await expect(foot).toHaveAttribute("src", /cd4-caretaker-logo-stacked\.svg/);
+    await expect(foot).toHaveAttribute("src", /cd4-caretaker-logo-stacked-white\.svg/);
     await expect(foot).toHaveAttribute("alt", /Traci Park, 4th District Caretaker/);
     expect(Math.round((await foot.boundingBox())!.width)).toBe(190);
     // Phones: the logo is centered on its own row at the top.
@@ -889,7 +919,7 @@ test.describe("interior pages", () => {
     for (const route of ["/city-services/", "/initiative/parks/", "/events/", "/need-help/", "/search/"]) {
       await page.goto(route);
       const h = page.locator(".page-header");
-      await expect(h, route).toHaveCSS("background-color", "rgb(4, 24, 74)");
+      await expect(h, route).toHaveCSS("background-color", "rgb(16, 54, 66)");
       await expect(h.locator("h1"), route).toHaveCSS("color", "rgb(255, 255, 255)");
     }
   });
@@ -908,8 +938,8 @@ test.describe("interior pages", () => {
     const icon = page.locator(".site-footer__social a").first();
     await icon.scrollIntoViewIfNeeded();
     await icon.hover();
-    await expect(icon).toHaveCSS("color", "rgb(255, 255, 255)");
-    await expect(icon).toHaveCSS("background-color", "rgb(4, 24, 74)");
+    await expect(icon).toHaveCSS("color", "rgb(16, 54, 66)"); // navy footer: white icons invert to navy on white
+    await expect(icon).toHaveCSS("background-color", "rgb(255, 255, 255)");
   });
 });
 

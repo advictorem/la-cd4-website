@@ -33,7 +33,9 @@ export const site = {
     height: 238,
     /** Stacked version, shown in the footer. */
     stacked: { src: "/brand/cd4-caretaker-logo-stacked.svg", width: 281, height: 333 },
-  } as { src: string; whiteSrc: string; alt: string; width: number; height: number; stacked: { src: string; width: number; height: number } } | null,
+    /** Stacked logo in white for the navy footer: the client's stacked artwork with the navy and teal fills set to white, the same recipe as their white horizontal version. */
+    stackedWhiteSrc: "/brand/cd4-caretaker-logo-stacked-white.svg",
+  } as { src: string; whiteSrc: string; alt: string; width: number; height: number; stacked: { src: string; width: number; height: number }; stackedWhiteSrc: string } | null,
 
   /** Staging notice bar at the top of non-production builds. Off at the owner's request (Dec 2026). */
   showStagingBanner: false,

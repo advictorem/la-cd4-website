@@ -12,6 +12,7 @@ for (const [label, viewport] of [["desktop", { width: 1280, height: 900 }], ["mo
     for (const route of templates) {
       test(route, async ({ page }) => {
         await page.goto(route);
+        await page.locator("main h1").first().waitFor(); // the page itself, not the loading skeleton
         // Embedded third-party documents (Indigov forms, Google My Maps) are the vendors' pages and are excluded;
         // their known issues are listed in docs/accessibility.md.
         const results = await new AxeBuilder({ page }).withTags(tags).exclude(".embed iframe").analyze();

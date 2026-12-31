@@ -24,7 +24,7 @@ export function Footer() {
         <div className="site-footer__top">
           <div className="site-footer__id">
             {site.headerLogo ? (
-              <Image className="site-footer__logo" src={site.headerLogo.stacked.src} alt={site.headerLogo.alt} width={site.headerLogo.stacked.width} height={site.headerLogo.stacked.height} loading="eager" unoptimized />
+              <Image className="site-footer__logo" src={site.headerLogo.stackedWhiteSrc} alt={site.headerLogo.alt} width={site.headerLogo.stacked.width} height={site.headerLogo.stacked.height} loading="eager" unoptimized />
             ) : (<>
             <a href="https://lacity.gov/" aria-label="City of Los Angeles website">
               <Image src="/brand/la-city-seal-320.png" alt="Seal of the City of Los Angeles" width={160} height={160} loading="eager" />

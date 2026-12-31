@@ -1,15 +1,19 @@
 /* Design tokens — documented in docs/design-system.md.
    Sources: City toolbar screenshot (navy, gold), live cd4.lacity.gov theme (blue, coral, gold, cream, district-map hues). */
 :root {
-  /* Institutional */
-  --city-navy: #04184a;        /* City toolbar background (sampled from reference screenshot) */
-  --city-gold: #ffc24b;        /* "Sign Up for Updates" pill (sampled from reference screenshot) */
-  --blue-900: #14265e;
-  --blue-700: #24418f;         /* live CD4 theme blue — primary actions and links */
-  --blue-600: #1b3373;         /* hover/active for primary */
-  --blue-100: #e6ecf8;
-  --blue-50: #f3f6fc;
-  --coral: #e66948;            /* live CD4 theme accent — decorative rules only (3.3:1) */
+  /* Brand (client palette, Dec 31, 2026): Deep Navy, Civic Teal, Golden Yellow.
+     The City toolbar at the very top keeps its own blue (#0f2940) and is not driven by these tokens. */
+  --city-navy: #103642;        /* Deep Navy: headlines, navigation, hero, footer */
+  --city-gold: #eaaa00;        /* Golden Yellow: highlights and accents. Never text on white (2.1:1); navy text on gold is 6.4:1 */
+  --gold-hover: #f5c33b;
+  --gold-tint: #fdf5dc;
+  --blue-900: #0a2932;         /* pressed / darkest navy */
+  --blue-700: #007a99;         /* Civic Teal: buttons, links, active states (4.9:1 on white) */
+  --blue-600: #005f78;         /* teal hover, and teal text on light-teal tints (6.1:1) */
+  --blue-100: #dff0f4;         /* light teal: card fills and hovers */
+  --blue-50: #f1f8fa;
+  --on-navy-soft: #cfe0e5;     /* secondary text on navy (9:1) */
+  --coral: #e66948;            /* decorative rules only (3.3:1) */
 
   /* Neutrals */
   --ink: #1a1e27;
@@ -48,19 +52,14 @@
   --measure: 68ch;
 
   --radius-s: 4px; --radius-m: 8px; --radius-pill: 999px;
-  --shadow-menu: 0 12px 32px rgb(4 24 74 / 0.16), 0 0 0 1px rgb(4 24 74 / 0.08);
+  --shadow-menu: 0 12px 32px rgb(16 54 66 / 0.16), 0 0 0 1px rgb(16 54 66 / 0.08);
   --focus: 3px solid var(--city-navy);
   --city-bar-h: 47px;          /* height specified by navbar.lacity.org */
   --ease: 160ms cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* Color families: components read --c-ink / --c-accent / --c-tint */
-[data-color], :root { --c-ink: var(--blue-700); --c-accent: var(--blue-700); --c-tint: var(--blue-100); }
-[data-color="green"] { --c-ink: var(--green-ink); --c-accent: var(--green-accent); --c-tint: var(--green-tint); }
-[data-color="purple"] { --c-ink: var(--purple-ink); --c-accent: var(--purple-accent); --c-tint: var(--purple-tint); }
-[data-color="terracotta"] { --c-ink: var(--terracotta-ink); --c-accent: var(--terracotta-accent); --c-tint: var(--terracotta-tint); }
-[data-color="teal"] { --c-ink: var(--teal-ink); --c-accent: var(--teal-accent); --c-tint: var(--teal-tint); }
-[data-color="amber"] { --c-ink: var(--amber-ink); --c-accent: var(--amber-accent); --c-tint: var(--amber-tint); }
-[data-color="slate"] { --c-ink: var(--slate-ink); --c-accent: var(--slate-accent); --c-tint: var(--slate-tint); }
-[data-color="ochre"] { --c-ink: var(--ochre-ink); --c-accent: var(--ochre-accent); --c-tint: var(--ochre-tint); }
+/* Color families: components read --c-ink / --c-accent / --c-tint.
+   Client palette (Dec 31, 2026): cards and icons use the brand teal everywhere, so every family except red maps to it.
+   Red is kept for emergency notices. The per-family tokens above are kept so topic color-coding can be restored. */
+[data-color], :root { --c-ink: var(--blue-600); --c-accent: var(--blue-700); --c-tint: var(--blue-100); }
 [data-color="red"] { --c-ink: var(--red-ink); --c-accent: var(--red-accent); --c-tint: var(--red-tint); }

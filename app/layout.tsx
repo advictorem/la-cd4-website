@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   icons: { icon: "/brand/la-city-seal.svg" },
   formatDetection: { telephone: false },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#04184a" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#103642" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

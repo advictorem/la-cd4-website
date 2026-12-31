@@ -6,11 +6,11 @@ const lum = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 const checks = [
   ["ink", "paper", 4.5], ["ink-2", "paper", 4.5], ["muted", "paper", 4.5], ["muted", "wash", 4.5], ["muted", "cream", 4.5],
-  ["blue-700", "paper", 4.5], ["blue-700", "blue-100", 4.5], ["blue-700", "cream", 4.5], ["blue-700", "wash", 4.5], ["paper", "blue-700", 4.5], ["paper", "blue-600", 4.5],
+  ["blue-700", "paper", 4.5], ["blue-600", "blue-100", 4.5], ["blue-700", "cream", 4.5], ["blue-700", "wash", 4.5], ["paper", "blue-700", 4.5], ["paper", "blue-600", 4.5],
   ["paper", "city-navy", 4.5], ["city-navy", "city-gold", 4.5], ["city-navy", "paper", 4.5], ["line-strong", "paper", 3], ["blue-900", "blue-100", 4.5],
 ];
 for (const f of ["green", "purple", "terracotta", "teal", "amber", "slate", "ochre", "red"]) {
-  checks.push([`${f}-ink`, "paper", 7], [`${f}-ink`, `${f}-tint`, 4.5], ["paper", `${f}-ink`, 4.5], [`${f}-accent`, "paper", 3], [`${f}-accent`, `${f}-tint`, 3], ["ink", `${f}-tint`, 4.5], ["muted", `${f}-tint`, 4.5], ["blue-700", `${f}-tint`, 4.5]);
+  checks.push([`${f}-ink`, "paper", 7], [`${f}-ink`, `${f}-tint`, 4.5], ["paper", `${f}-ink`, 4.5], [`${f}-accent`, "paper", 3], [`${f}-accent`, `${f}-tint`, 3], ["ink", `${f}-tint`, 4.5], ["muted", `${f}-tint`, 4.5], ["blue-600", `${f}-tint`, 4.5]);
 }
 let fail = 0;
 for (const [fg, bg, min] of checks) {
