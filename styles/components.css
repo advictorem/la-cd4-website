@@ -511,17 +511,18 @@ html[data-citynav="loaded"] #citybar-fallback { display: none; }
 .clerk li a { display: inline-flex; align-items: center; min-height: 40px; padding: 0.25rem 1rem; border: 1px solid #fff; border-radius: var(--radius-pill); color: #fff; text-decoration: none; font-weight: 600; transition: background var(--ease), color var(--ease); }
 .clerk li a:hover { background: #fff; color: var(--clerk); }
 .clerk.on-dark :focus-visible { box-shadow: 0 0 0 5px var(--clerk); }
-.contact-band { background: var(--city-navy); color: #fff; }
+.contact-band { background: var(--blue-700); color: #fff; } /* Civic Teal (client, Dec 31, 2026); all text here is white to keep 4.9:1 */
 .contact-band h2, .contact-band h3 { color: #fff; }
 .contact-band a:not(.btn) { color: #fff; }
-.contact-band .muted { color: var(--on-navy-soft); }
+.contact-band .muted { color: #fff; }
+.contact-band :focus-visible { outline-color: #fff; }
 .contact-band .btn { background: var(--city-gold); border-color: var(--city-gold); color: var(--city-navy); }
 .contact-band .btn:hover { background: var(--gold-hover); border-color: var(--gold-hover); }
 .contact-band .btn--secondary { background: transparent; border-color: #fff; color: #fff; }
 .contact-band .btn--secondary:hover { background: #fff; color: var(--city-navy); border-color: #fff; }
 .contact-cols { display: grid; gap: var(--s6) var(--s7); }
 @media (min-width: 48rem) { .contact-cols { grid-template-columns: 1.2fr 1fr 1fr; } }
-.contact-cols h3 { font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--on-navy-soft); margin-bottom: var(--s3); }
+.contact-cols h3 { font-size: 0.8125rem; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; margin-bottom: var(--s3); }
 .contact-cols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
 .mark311 { display: inline-flex; align-items: center; gap: var(--s4); }
 .mark311 img { height: 56px; width: auto; }

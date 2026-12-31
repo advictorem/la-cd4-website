@@ -769,6 +769,7 @@ test("brand palette: navy headlines, nav and footer; teal buttons, links and act
   await expect(page.locator(".quick__item").first()).toHaveCSS("background-color", white);
   await page.locator(".quick__item").first().hover();
   await expect(page.locator(".quick__item").first()).toHaveCSS("background-color", "rgb(223, 240, 244)"); // light teal
+  await expect(page.locator(".contact-band")).toHaveCSS("background-color", teal); // Contact & Stay Connected is teal, not navy
   const footer = page.locator(".site-footer");
   await expect(footer).toHaveCSS("background-color", navy);
   await expect(footer.locator(".site-footer__top a").first()).toHaveCSS("color", white);
