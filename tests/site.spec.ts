@@ -585,7 +585,8 @@ test.describe("sign-up prompt", () => {
     await expect(dialog).toBeVisible({ timeout: 4000 });
     await expect(dialog.getByRole("heading", { level: 2 })).toHaveText("Be the first to know");
     await expect(dialog).toContainText("what’s happening in your neighborhood");
-    await expect(dialog.getByRole("img", { name: /Traci Park, 4th District Caretaker/ })).toHaveAttribute("src", /cd4-caretaker-logo\.jpg/);
+    await expect(dialog.getByRole("img", { name: /Traci Park, 4th District Caretaker/ })).toHaveAttribute("src", /cd4-caretaker-logo-horizontal-white\.svg/); // white version on the dark photo
+    await expect(dialog.locator(".prompt__logo")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     await expect(dialog).toContainText("Your message goes to the district office at cd4caretaker@lacity.org."); // sign-ups only
     await expect(dialog.locator(".prompt__inner")).toHaveCSS("background-image", /cd4-hills-panorama/);
     // The form inside is the email sign-up form (opens the visitor's email app); no Indigov frame.
@@ -765,14 +766,27 @@ test.describe("December 2026 changes", () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/");
     const logo = page.locator(".wordmark img");
-    await expect(logo).toHaveAttribute("src", /cd4-caretaker-logo\.jpg/);
+    await expect(logo).toHaveAttribute("src", /cd4-caretaker-logo-horizontal\.svg/);
     await expect(page.getByRole("link", { name: /Traci Park, 4th District Caretaker — home/ })).toBeVisible();
     const box = (await logo.boundingBox())!;
     expect(box.height).toBeGreaterThanOrEqual(76);
     expect(box.width / box.height).toBeGreaterThan(3); // not squashed into the old square seal box
     await expect(page.locator(".site-footer").getByRole("link", { name: "cd4caretaker@lacity.org" })).toHaveAttribute("href", "mailto:cd4caretaker@lacity.org");
     await expect(page.locator('img[src*="la-city-logo"]')).toHaveCount(0);
-    await expect(page.locator(".site-footer__id img")).toHaveAttribute("alt", "Seal of the City of Los Angeles");
+    expect(Math.round(box.height)).toBe(78);
+    const edge = (await page.locator(".site-nav__btn").first().boundingBox())!.x;
+    expect(Math.abs(box.x - edge)).toBeLessThan(24); // left edge lines up with the navigation
+    const foot = page.locator(".site-footer__id img");
+    await expect(foot).toHaveAttribute("src", /cd4-caretaker-logo-stacked\.svg/);
+    await expect(foot).toHaveAttribute("alt", /Traci Park, 4th District Caretaker/);
+    expect(Math.round((await foot.boundingBox())!.width)).toBe(190);
+    // Phones: the logo is centered on its own row at the top.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const m = (await logo.boundingBox())!;
+    expect(Math.abs(m.x + m.width / 2 - 195)).toBeLessThan(2);
+    expect(m.y).toBeLessThan((await page.locator(".masthead__tools").boundingBox())!.y);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.setViewportSize({ width: 1280, height: 900 });
     await expect(page.locator("body")).not.toContainText(/Valley Office|13103 Ventura/);
     await expect(page.locator(".site-footer__legal")).toHaveCSS("font-size", "12px");
     await expect(page.locator(".staging-banner")).toHaveCount(0);

@@ -23,10 +23,14 @@ export function Footer() {
         </section>
         <div className="site-footer__top">
           <div className="site-footer__id">
+            {site.headerLogo ? (
+              <Image className="site-footer__logo" src={site.headerLogo.stacked.src} alt={site.headerLogo.alt} width={site.headerLogo.stacked.width} height={site.headerLogo.stacked.height} loading="eager" unoptimized />
+            ) : (<>
             <a href="https://lacity.gov/" aria-label="City of Los Angeles website">
               <Image src="/brand/la-city-seal-320.png" alt="Seal of the City of Los Angeles" width={160} height={160} loading="eager" />
             </a>
             <p><strong>Council District 4</strong><br />City of Los Angeles</p>
+            </>)}
           </div>
           <div>
             <h2>Contact</h2>

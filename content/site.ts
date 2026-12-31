@@ -24,11 +24,16 @@ export const site = {
    * "Council District 4 / City of Los Angeles" wordmark. Set to null to bring the wordmark back.
    */
   headerLogo: {
-    src: "/brand/cd4-caretaker-logo.jpg",
+    // Vector artwork supplied by the client (Dec 31, 2026), used unaltered.
+    src: "/brand/cd4-caretaker-logo-horizontal.svg",
+    /** White version, for the sign-up pop-up's dark photo background. */
+    whiteSrc: "/brand/cd4-caretaker-logo-horizontal-white.svg",
     alt: "Los Angeles Councilwoman Traci Park, 4th District Caretaker",
-    width: 512,
-    height: 149,
-  } as { src: string; alt: string; width: number; height: number } | null,
+    width: 964,
+    height: 238,
+    /** Stacked version, shown in the footer. */
+    stacked: { src: "/brand/cd4-caretaker-logo-stacked.svg", width: 281, height: 333 },
+  } as { src: string; whiteSrc: string; alt: string; width: number; height: number; stacked: { src: string; width: number; height: number } } | null,
 
   /** Staging notice bar at the top of non-production builds. Off at the owner's request (Dec 2026). */
   showStagingBanner: false,

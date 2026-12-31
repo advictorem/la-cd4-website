@@ -63,7 +63,7 @@ export function SignupPrompt() {
         </button>
         {site.headerLogo ? (
           <p className="prompt__logo">
-            <Image src={site.headerLogo.src} alt={site.headerLogo.alt} width={site.headerLogo.width} height={site.headerLogo.height} unoptimized />
+            <Image src={site.headerLogo.whiteSrc} alt={site.headerLogo.alt} width={site.headerLogo.width} height={site.headerLogo.height} unoptimized />
           </p>
         ) : (
         <p className="prompt__brand">
