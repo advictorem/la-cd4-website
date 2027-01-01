@@ -47,6 +47,12 @@ export const site = {
    */
   newsEventsEnabled: false,
 
+  /**
+   * Home page "Meet Your CD4 Caretaker" letter. Held back from the live site at the client's request (Dec 31, 2026):
+   * it shows on staging only. Set to true to publish it on cd4.lacity.gov.
+   */
+  caretakerLetterEnabled: env !== "production",
+
   /** "official" loads the City widget from navbar.lacity.org (default); "static" shows only the built-in copy of that bar. */
   cityNavbar: (process.env.NEXT_PUBLIC_CITY_NAVBAR === "static" ? "static" : "official") as "official" | "static",
 
