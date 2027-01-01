@@ -683,8 +683,8 @@ html[data-citynav="loaded"] #citybar-fallback { display: none; }
 .caretaker { background: #fff; }
 .caretaker__grid { display: grid; gap: var(--s6) var(--s8); align-items: center; }
 @media (min-width: 48rem) { .caretaker__grid { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); } }
-.caretaker__photo { border: 1px solid var(--line); border-radius: var(--radius-m); padding: var(--s3); background: #fff; box-shadow: 0 8px 24px rgb(16 54 66 / 0.1); max-width: 24rem; }
-.caretaker__photo img { display: block; width: 100%; height: auto; border-radius: var(--radius-s); }
+.caretaker__photo { max-width: 24rem; } /* no border or shadow (client, Dec 31, 2026) */
+.caretaker__photo img { display: block; width: 100%; height: auto; border-radius: var(--radius-m); }
 /* Heading spec from the client: Source Serif 4, 36px / 41px, weight 600, -0.43px, #103642 */
 .caretaker__letter h2 { font-family: var(--font-serif); font-size: 36px; line-height: 41px; font-weight: 600; letter-spacing: -0.43px; color: #103642; margin-bottom: var(--s4); }
 .caretaker__letter p { max-width: 62ch; }

@@ -806,6 +806,8 @@ test("home: caretaker letter sits above the District Checker, on white, with pho
   await expect(h).toHaveCSS("letter-spacing", "-0.43px");
   await expect(h).toHaveCSS("color", "rgb(16, 54, 66)");
   for (const line of ["Hi, Council District 4. I’m Traci Park. The Council President has asked me to serve as the caretaker for CD4.", "My goal is straightforward.", "I look forward to meeting you, listening to your concerns, and getting to work.", "Sincerely,", "Your Council Caretaker"]) await expect(sec).toContainText(line);
+  await expect(sec.locator(".caretaker__photo")).toHaveCSS("border-top-width", "0px");
+  await expect(sec.locator(".caretaker__photo")).toHaveCSS("box-shadow", "none");
   const photo = (await sec.locator(".caretaker__photo").boundingBox())!, letter = (await sec.locator(".caretaker__letter").boundingBox())!;
   expect(photo.x + photo.width).toBeLessThan(letter.x); // photo on the left
   const sig = (await sec.locator(".caretaker__signature").boundingBox())!, name = (await sec.locator(".caretaker__name").boundingBox())!, close = (await sec.locator(".caretaker__close").boundingBox())!;

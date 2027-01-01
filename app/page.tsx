@@ -67,7 +67,7 @@ export default function HomePage() {
       <section className="section caretaker" aria-labelledby="caretaker-title">
         <div className="container caretaker__grid">
           <div className="caretaker__photo">
-            <Image src="/images/caretaker-traci-park.webp" alt="Councilwoman Traci Park standing on a city street" width={640} height={800} sizes="(min-width: 48rem) 24rem, 100vw" />
+            <Image src="/images/caretaker-traci-park-v2.webp" alt="Councilwoman Traci Park standing on a city street" width={640} height={800} sizes="(min-width: 48rem) 24rem, 100vw" />
           </div>
           <div className="caretaker__letter">
             <h2 id="caretaker-title">Meet Your CD4 Caretaker</h2>
