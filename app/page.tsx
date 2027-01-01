@@ -22,7 +22,6 @@ export default function HomePage() {
   const topics = order.map((slug) => content.topic(slug)!).filter(Boolean);
   const { upcoming } = splitEvents(content.events(), todayLA());
   const updates = [...content.hotTopics()].sort((a, b) => b.sourceUpdated.localeCompare(a.sourceUpdated));
-  const c = site.contact;
 
   return (
     <>
@@ -61,6 +60,26 @@ export default function HomePage() {
             <QuickService href="/transit-traffic-safety-requests/" label="Street & traffic requests" hint="Signs, signals, parking, repairs" color="teal" icon="bus" />
             <QuickService href="/city-service/for-businesses/" label="Business resources" hint="Permits, taxes, free advising" color="ochre" icon="store" />
           </ul>
+        </div>
+      </section>
+
+      {/* Caretaker's welcome letter (client copy, Dec 31, 2026). Staging first. */}
+      <section className="section caretaker" aria-labelledby="caretaker-title">
+        <div className="container caretaker__grid">
+          <div className="caretaker__photo">
+            <Image src="/images/caretaker-traci-park.webp" alt="Councilwoman Traci Park standing on a city street" width={640} height={800} sizes="(min-width: 48rem) 24rem, 100vw" />
+          </div>
+          <div className="caretaker__letter">
+            <h2 id="caretaker-title">Meet Your CD4 Caretaker</h2>
+            <p>Hi, Council District 4. I’m Traci Park. The Council President has asked me to serve as the caretaker for CD4.</p>
+            <p>My role is to help oversee the work in your district, from filling potholes and addressing homeless encampments to getting trees trimmed and keeping your neighborhood safe.</p>
+            <p>My goal is straightforward. I want to keep services moving, address problems as they arise in your neighborhoods, and make sure CD4 residents have someone at City Hall they can turn to during this transition.</p>
+            <p>I look forward to meeting you, listening to your concerns, and getting to work.</p>
+            <p className="caretaker__close">Sincerely,</p>
+            {/* The signature is decorative: her name follows as text. */}
+            <Image className="caretaker__signature" src="/brand/traci-park-signature.svg" alt="" width={216} height={72} unoptimized />
+            <p className="caretaker__name"><strong>Traci Park</strong><br />Your Council Caretaker</p>
+          </div>
         </div>
       </section>
 
@@ -135,32 +154,14 @@ export default function HomePage() {
 
       <section className="section contact-band on-dark" aria-labelledby="contact-title">
         <div className="container">
-          <div className="contact-cols">
+          <div className="contact-row">
             <div>
               <h2 id="contact-title" className="section-title">Contact & Stay Connected</h2>
               <p className="muted" style={{ marginTop: "0.75rem", maxWidth: "40ch" }}>Reach the district office, or subscribe to email updates about services, events, and your neighborhood.</p>
-              <div className="btn-row" style={{ marginTop: "1.5rem" }}>
-                <ButtonLink href="/need-help/">Contact the office</ButtonLink>
-                <ButtonLink href="/sign-up/" variant="secondary">Sign up for updates</ButtonLink>
-              </div>
             </div>
-            <div>
-              <h3>District office</h3>
-              <ul role="list">
-                <li><a href={c.phoneHref}>{c.phone}</a></li>
-                <li><a href={`mailto:${c.email}`}>{c.email}</a></li>
-                <li><SmartLink href="/scheduling-requests/">Scheduling requests</SmartLink></li>
-                <li><SmartLink href="/grant-requests/">Grant requests</SmartLink></li>
-              </ul>
-            </div>
-            <div>
-              <h3>City services</h3>
-              <ul role="list">
-                <li><SmartLink href={site.myla311.web}>MyLA311 service requests</SmartLink></li>
-                <li><a href="tel:311">Dial 311</a></li>
-                <li><SmartLink href="https://lacity.gov/directory">City Directory</SmartLink></li>
-                <li><SmartLink href="https://emergency.lacity.gov/alerts/notifyla">NotifyLA emergency alerts</SmartLink></li>
-              </ul>
+            <div className="btn-row">
+              <ButtonLink href="/need-help/">Contact the office</ButtonLink>
+              <ButtonLink href="/sign-up/" variant="secondary">Sign up for updates</ButtonLink>
             </div>
           </div>
         </div>

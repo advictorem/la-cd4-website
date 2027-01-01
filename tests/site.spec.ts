@@ -336,7 +336,9 @@ test.describe("content rules", () => {
     for (const route of requiredRoutes.filter((r) => !archive.includes(r) && !r.startsWith("/search"))) {
       await page.goto(route);
       // "Contact Our Office" is an approved FAQ category title; other first-person office language is still disallowed.
-      const text = (await page.locator("body").innerText()).replace(/councilmember-nithyaraman/g, "").replace(/Contact Our Office/gi, "");
+      // The caretaker's signed letter on the home page is approved first-person copy (client, Dec 31, 2026) and is checked separately.
+      const letter = await page.locator("section.caretaker").count() ? await page.locator("section.caretaker").innerText() : "";
+      const text = (await page.locator("body").innerText()).replace(letter, "").replace(/councilmember-nithyaraman/g, "").replace(/Contact Our Office/gi, "");
       expect(text, route).not.toMatch(/\bRaman\b|\bNithya\b|\bmy office\b|\bour office\b|\bI look forward\b/i);
     }
   });
@@ -367,7 +369,7 @@ test.describe("home page sections", () => {
     await expect(report).toHaveAttribute("href", "https://myla311.lacity.gov/");
     await expect(report.locator("img")).toHaveAttribute("src", /myla311-logo/);
     const h2 = await page.locator("main h2").allTextContents();
-    expect(h2.map((t) => t.trim()).filter((t) => t !== "Accessibility options")).toEqual(["Quick Resource Links", "Am I in District 4?", "Topics & Resources", "Explore Your Neighborhood", "Community Updates", "Looking for elections, Council records, and public meetings information?", "Contact & Stay Connected", "Frequently Asked Questions"]);
+    expect(h2.map((t) => t.trim()).filter((t) => t !== "Accessibility options")).toEqual(["Quick Resource Links", "Meet Your CD4 Caretaker", "Am I in District 4?", "Topics & Resources", "Explore Your Neighborhood", "Community Updates", "Looking for elections, Council records, and public meetings information?", "Contact & Stay Connected", "Frequently Asked Questions"]);
   });
   test("topics are a cluster of ten buttons without descriptions", async ({ page }) => {
     await page.goto("/");
@@ -770,6 +772,13 @@ test("brand palette: navy headlines, nav and footer; teal buttons, links and act
   await page.locator(".quick__item").first().hover();
   await expect(page.locator(".quick__item").first()).toHaveCSS("background-color", "rgb(223, 240, 244)"); // light teal
   await expect(page.locator(".contact-band")).toHaveCSS("background-color", teal); // Contact & Stay Connected is teal, not navy
+  // Only the heading, intro and two buttons; the buttons sit on the right.
+  const band = page.locator(".contact-band");
+  await expect(band.locator("a")).toHaveCount(2);
+  await expect(band.locator("h3")).toHaveCount(0);
+  const hb = (await band.locator("h2").boundingBox())!, bb = (await band.locator(".btn-row").boundingBox())!;
+  expect(bb.x).toBeGreaterThan(hb.x + hb.width);
+  expect(bb.x + bb.width).toBeGreaterThan(1180);
   const footer = page.locator(".site-footer");
   await expect(footer).toHaveCSS("background-color", navy);
   await expect(footer.locator(".site-footer__top a").first()).toHaveCSS("color", white);
@@ -783,6 +792,26 @@ test("brand palette: navy headlines, nav and footer; teal buttons, links and act
   if (await notice.count()) { await expect(notice).toHaveCSS("border-left-color", gold); await expect(notice).toHaveCSS("color", navy); }
   await page.goto("/city-service/emergency-services/");
   if (await page.locator('.notice[data-color="red"]').count()) await expect(page.locator('.notice[data-color="red"]').first()).not.toHaveCSS("border-left-color", gold);
+});
+
+test("home: caretaker letter sits above the District Checker, on white, with photo left and signature above the name", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  const sec = page.locator("section.caretaker");
+  await expect(sec).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  const h = sec.getByRole("heading", { level: 2, name: "Meet Your CD4 Caretaker" });
+  await expect(h).toHaveCSS("font-size", "36px");
+  await expect(h).toHaveCSS("line-height", "41px");
+  await expect(h).toHaveCSS("font-weight", "600");
+  await expect(h).toHaveCSS("letter-spacing", "-0.43px");
+  await expect(h).toHaveCSS("color", "rgb(16, 54, 66)");
+  for (const line of ["Hi, Council District 4. I’m Traci Park. The Council President has asked me to serve as the caretaker for CD4.", "My goal is straightforward.", "I look forward to meeting you, listening to your concerns, and getting to work.", "Sincerely,", "Your Council Caretaker"]) await expect(sec).toContainText(line);
+  const photo = (await sec.locator(".caretaker__photo").boundingBox())!, letter = (await sec.locator(".caretaker__letter").boundingBox())!;
+  expect(photo.x + photo.width).toBeLessThan(letter.x); // photo on the left
+  const sig = (await sec.locator(".caretaker__signature").boundingBox())!, name = (await sec.locator(".caretaker__name").boundingBox())!, close = (await sec.locator(".caretaker__close").boundingBox())!;
+  expect(sig.y).toBeGreaterThan(close.y); expect(sig.y + sig.height).toBeLessThanOrEqual(name.y + 1); // signature between "Sincerely," and her name
+  expect((await sec.boundingBox())!.y).toBeLessThan((await page.locator("#checker-title").boundingBox())!.y);
+  expect(await sec.locator(".caretaker__photo img").evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
 });
 
 test.describe("December 2026 changes", () => {
@@ -925,7 +954,7 @@ test.describe("interior pages", () => {
     for (const route of ["/city-services/", "/initiative/parks/", "/events/", "/need-help/", "/search/"]) {
       await page.goto(route);
       const h = page.locator(".page-header");
-      await expect(h, route).toHaveCSS("background-color", "rgb(16, 54, 66)");
+      await expect(h, route).toHaveCSS("background-color", "rgb(0, 122, 153)");
       await expect(h.locator("h1"), route).toHaveCSS("color", "rgb(255, 255, 255)");
     }
   });

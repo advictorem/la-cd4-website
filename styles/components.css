@@ -141,15 +141,16 @@ html[data-citynav="loaded"] #citybar-fallback { display: none; }
 .breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; list-style: none; margin: 0; padding: 0; }
 .breadcrumbs li + li::before { content: "/"; color: var(--line-strong); margin-right: 0.5rem; }
 .breadcrumbs [aria-current] { color: var(--muted); }
-.page-header { background: var(--city-navy); color: #fff; }
+.page-header { background: var(--blue-700); color: #fff; } /* solid page headers: Civic Teal (client, Dec 31, 2026). Photo headers keep their navy overlay. */
+.page-header :focus-visible { outline-color: #fff; }
 .page-header__inner { padding-block: var(--s5) clamp(2rem, 5vw, 3.5rem); }
 .page-header__title { display: flex; align-items: flex-start; gap: var(--s4); margin-top: var(--s5); }
 .page-header h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.125rem); color: #fff; }
 .page-header .lede { margin-top: var(--s4); color: #fff; }
 .page-header .eyebrow { color: #fff; }
 .page-header .breadcrumbs a, .page-header .breadcrumbs [aria-current] { color: #fff; }
-.page-header .breadcrumbs li + li::before { color: var(--on-navy-soft); }
-.page-header .meta-line { color: var(--on-navy-soft); }
+.page-header .breadcrumbs li + li::before { color: #fff; }
+.page-header .meta-line { color: #fff; }
 .page-header .site-search input { border-color: #fff; }
 .page-header .site-search button { background: var(--city-gold); border-color: var(--city-gold); color: var(--city-navy); }
 .page-header .site-search button:hover { background: var(--gold-hover); }
@@ -674,3 +675,21 @@ html[data-citynav="loaded"] #citybar-fallback { display: none; }
 .projects-feature__icon { color: var(--city-gold); } /* gold icon on navy */
 /* Links that sit on a light-teal fill use the darker teal so they stay readable (6.1:1). */
 .panel--tint a:not(.btn), .card--filled a:not(.btn), .resources a:hover, .search-toggle:hover { color: var(--blue-600); }
+
+/* Contact & Stay Connected: heading on the left, the two buttons on the right (stacked under the text on phones) */
+.contact-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s5) var(--s7); }
+
+/* ---------- Home: caretaker's welcome letter (white section, photo in a box on the left) ---------- */
+.caretaker { background: #fff; }
+.caretaker__grid { display: grid; gap: var(--s6) var(--s8); align-items: center; }
+@media (min-width: 48rem) { .caretaker__grid { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); } }
+.caretaker__photo { border: 1px solid var(--line); border-radius: var(--radius-m); padding: var(--s3); background: #fff; box-shadow: 0 8px 24px rgb(16 54 66 / 0.1); max-width: 24rem; }
+.caretaker__photo img { display: block; width: 100%; height: auto; border-radius: var(--radius-s); }
+/* Heading spec from the client: Source Serif 4, 36px / 41px, weight 600, -0.43px, #103642 */
+.caretaker__letter h2 { font-family: var(--font-serif); font-size: 36px; line-height: 41px; font-weight: 600; letter-spacing: -0.43px; color: #103642; margin-bottom: var(--s4); }
+.caretaker__letter p { max-width: 62ch; }
+.caretaker__letter p + p { margin-top: var(--s3); }
+.caretaker__letter .caretaker__close { margin-top: var(--s5); }
+.caretaker__signature { display: block; width: 216px; height: auto; margin-top: var(--s2); }
+.caretaker__letter .caretaker__name { margin-top: var(--s1); line-height: 1.4; color: var(--city-navy); }
+@media (max-width: 30rem) { .caretaker__letter h2 { font-size: 30px; line-height: 35px; } }
